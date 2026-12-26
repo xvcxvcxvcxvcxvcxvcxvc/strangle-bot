@@ -192,12 +192,13 @@ function Index() {
                 <span className="block text-xs text-zinc-400">DISCORD BOT · SERVER TOOLKIT</span>
               </span>
             </div>
-            <h1 data-reveal="up" className="hero-title max-w-3xl text-5xl font-black leading-[0.94] tracking-[-0.078em] text-balance text-white sm:text-7xl lg:text-[6.25rem]">
-              Your server.
-              <span className="block bg-gradient-to-r from-white via-zinc-200 to-zinc-500 bg-clip-text text-transparent">One command away.</span>
+            <p className="hero-kicker mb-5 flex items-center gap-3 font-mono text-[9px] font-bold uppercase tracking-[0.28em] text-zinc-500"><span className="h-px w-8 bg-zinc-500"/> Independent server systems <span className="text-zinc-700">/ 001</span></p>
+            <h1 data-reveal="up" className="hero-title max-w-3xl text-5xl font-black leading-[0.88] tracking-[-0.085em] text-balance text-white sm:text-7xl lg:text-[6.5rem]">
+              Keep control.
+              <span className="block bg-gradient-to-r from-white via-zinc-200 to-zinc-500 bg-clip-text text-transparent">Lose the chaos.</span>
             </h1>
             <p data-reveal="up" className="hero-copy mt-7 max-w-[540px] text-[15px] leading-8 text-zinc-400 sm:text-[17px]">
-              The tools your community needs, without the clutter. Lock down raids, keep moderation accountable, play music and build an economy — all from Discord.
+              A sharper operating layer for your Discord. Catch suspicious activity, keep staff actions accountable, and give your community more to do — without turning your server into a control panel.
             </p>
             <div data-reveal="up" className="hero-actions mt-10 flex flex-wrap items-center gap-3">
               <InviteButton size="lg" />
@@ -221,8 +222,25 @@ function Index() {
           </div>
         </section>
 
+        <section aria-label="Strangle system index" className="system-index relative z-10 border-b border-t border-white/[0.08] bg-[#0b0b0c]">
+          <div className="mx-auto grid max-w-[1440px] grid-cols-2 divide-x divide-y divide-white/[0.07] px-6 sm:grid-cols-4 sm:divide-y-0 sm:px-8">
+            {[
+              ["01", "WATCH", "Raid signals"],
+              ["02", "RECORD", "Mod actions"],
+              ["03", "CONNECT", "Voice + music"],
+              ["04", "BUILD", "Community economy"],
+            ].map(([number, label, detail]) => (
+              <div key={number} className="system-index-item group flex min-h-[104px] items-center gap-4 px-4 py-5 sm:px-6">
+                <span className="font-mono text-[10px] text-zinc-600 transition group-hover:text-white">{number}</span>
+                <span><span className="block font-mono text-[9px] font-bold tracking-[0.2em] text-zinc-300">{label}</span><span className="mt-1.5 block text-[11px] text-zinc-600">{detail}</span></span>
+                <span className="ml-auto text-lg text-zinc-700 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-zinc-300">↗</span>
+              </div>
+            ))}
+          </div>
+        </section>
+
         <section id="features" data-reveal="up" className="mx-auto max-w-[1440px] scroll-mt-10 space-y-8 px-6 py-28 sm:space-y-10 sm:px-8 sm:py-32">
-          <div className="mx-auto mb-14 max-w-3xl text-center"><p className="inline-flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[0.28em] text-zinc-400"><span className="h-px w-6 bg-zinc-400/70"/> What Strangle brings <span className="h-px w-6 bg-zinc-400/70"/></p><h2 className="mt-5 text-4xl font-black leading-[1.02] tracking-[-0.065em] text-white sm:text-6xl">Everything your server needs.<br/><span className="text-zinc-600">Nothing it doesn’t.</span></h2><p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-zinc-500">A focused toolkit for safer, more organized and more active communities.</p></div>
+          <div className="mx-auto mb-14 max-w-3xl text-center"><p className="mb-4 font-mono text-[9px] font-bold uppercase tracking-[0.25em] text-zinc-600">STR / SYSTEM INDEX — 04 MODULES</p><p className="inline-flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[0.28em] text-zinc-400"><span className="h-px w-6 bg-zinc-400/70"/> What Strangle brings <span className="h-px w-6 bg-zinc-400/70"/></p><h2 className="mt-5 text-4xl font-black leading-[1.02] tracking-[-0.065em] text-white sm:text-6xl">Everything your server needs.<br/><span className="text-zinc-600">Nothing it doesn’t.</span></h2><p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-zinc-500">A focused toolkit for safer, more organized and more active communities.</p></div>
           <Feature
             eyebrow="Raid protection"
             title="Raids and rogue staff, shut down in seconds."

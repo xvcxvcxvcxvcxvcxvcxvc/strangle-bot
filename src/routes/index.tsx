@@ -49,6 +49,7 @@ const NAV = [
   { href: "#features", label: "Features" },
   { href: "#commands", label: "Commands" },
   { href: "#faq", label: "FAQ" },
+  { href: "https://forms.gle/1kGnHRnArkbK88tF7", label: "Support" },
 ];
 
 const COMMANDS = [
@@ -161,7 +162,7 @@ function Index() {
           </a>
           <nav aria-label="Main navigation" className="hidden items-center gap-8 text-sm font-medium text-zinc-400 md:flex">
             {NAV.map((n) => (
-              <a key={n.href} href={n.href} className="transition-colors hover:text-white">
+              <a key={n.href} href={n.href} target={n.href.startsWith("http") ? "_blank" : undefined} rel={n.href.startsWith("http") ? "noreferrer" : undefined} className="transition-colors hover:text-white">
                 {n.label}
               </a>
             ))}

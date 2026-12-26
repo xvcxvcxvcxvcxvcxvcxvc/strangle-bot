@@ -12,6 +12,17 @@ export const commands = [
     .setName("status")
     .setDescription("Show Strangle's status in this server."),
   new SlashCommandBuilder()
+    .setName("say")
+    .setDescription("Make Strangle send a message in this channel.")
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+    .addStringOption((option) =>
+      option
+        .setName("message")
+        .setDescription("The message Strangle should send.")
+        .setMaxLength(2000)
+        .setRequired(true),
+    ),
+  new SlashCommandBuilder()
     .setName("welcome")
     .setDescription("Configure the server welcome message.")
     .addChannelOption((option) =>

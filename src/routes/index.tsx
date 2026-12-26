@@ -120,7 +120,7 @@ function Feature({
   return (
     <div className="group grid items-center gap-10 rounded-[2rem] border border-white/[0.07] bg-gradient-to-br from-white/[0.035] to-transparent p-6 sm:p-10 lg:grid-cols-2 lg:gap-16 lg:p-12">
       <div className={cn(flip && "lg:order-2")}>
-        <p className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.24em] text-red-400"><span className="h-px w-7 bg-red-500" />{eyebrow}</p>
+        <p className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.24em] text-white"><span className="h-px w-7 bg-white" />{eyebrow}</p>
         <h2 className="mt-4 text-3xl font-bold leading-tight tracking-[-0.04em] text-balance text-white sm:text-5xl">
           {title}
         </h2>
@@ -154,14 +154,14 @@ function Index() {
       <main id="top">
         <section className="relative isolate overflow-hidden border-b border-white/[0.06] bg-black">
           <WaveField />
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_50%_0%,rgba(220,38,38,0.16),transparent_52%)]" />
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_50%_0%,rgba(255,255,255,0.10),transparent_52%)]" />
           <div className="relative mx-auto grid min-h-[48rem] max-w-7xl items-center gap-16 px-6 pb-24 pt-36 lg:grid-cols-[1.05fr_0.95fr] lg:pt-40">
-            <div className="mb-8 inline-flex w-fit items-center gap-3 rounded-full border border-red-500/20 bg-red-500/[0.07] px-4 py-2.5 shadow-[0_0_40px_rgba(220,38,38,0.08)] backdrop-blur">
+            <div className="mb-8 inline-flex w-fit items-center gap-3 rounded-full border border-white/20 bg-white/[0.07] px-4 py-2.5 shadow-[0_0_40px_rgba(255,255,255,0.08)] backdrop-blur">
               <span className="relative">
                 <img
                   src={BOT_AVATAR_URL}
                   alt="Strangle Discord bot profile"
-                  className="size-12 rounded-xl object-cover ring-1 ring-white/20 shadow-xl shadow-red-950/50 sm:size-14"
+                  className="size-12 rounded-xl object-cover ring-1 ring-white/20 shadow-xl shadow-white/10 sm:size-14"
                 />
                 <span className="absolute -right-1 -bottom-1 size-4 rounded-full border-[3px] border-background bg-emerald-400" />
               </span>
@@ -172,7 +172,7 @@ function Index() {
             </div>
             <h1 className="max-w-3xl text-5xl font-black leading-[0.98] tracking-[-0.065em] text-balance text-white sm:text-7xl lg:text-[5.6rem]">
               Your server.
-              <span className="block bg-gradient-to-r from-red-400 via-red-500 to-rose-700 bg-clip-text text-transparent">{BOT_NAME.toLowerCase()} in control.</span>
+              <span className="block bg-gradient-to-r from-white via-zinc-200 to-zinc-500 bg-clip-text text-transparent">{BOT_NAME.toLowerCase()} in control.</span>
             </h1>
             <p className="mt-7 max-w-xl text-lg leading-8 text-zinc-400 sm:text-xl">
               The tools your community needs, without the clutter. Lock down raids, keep moderation accountable, play music and build an economy — all from Discord.
@@ -187,16 +187,16 @@ function Index() {
               </a>
             </div>
           <div className="relative mx-auto w-full max-w-xl lg:ml-auto">
-            <div className="absolute -inset-8 rounded-[2.5rem] bg-red-600/10 blur-3xl" />
+            <div className="absolute -inset-8 rounded-[2.5rem] bg-white/10 blur-3xl" />
             <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#090909] shadow-[0_30px_100px_rgba(0,0,0,0.75)]">
               <div className="flex items-center justify-between border-b border-white/[0.07] px-5 py-4">
                 <div className="flex items-center gap-3"><img src={BOT_AVATAR_URL} alt="" className="size-9 rounded-xl" /><div><p className="text-sm font-semibold text-white">Strangle</p><p className="text-xs text-zinc-500">SERVER CONTROL</p></div></div>
-                <span className="rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-[10px] font-bold tracking-wider text-emerald-400">ONLINE</span>
+                <span className="rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 text-[10px] font-bold tracking-wider text-zinc-200">ONLINE</span>
               </div>
               <div className="space-y-4 p-5 sm:p-7">
-                <div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-4"><div className="flex items-center justify-between"><span className="text-xs font-semibold uppercase tracking-widest text-zinc-500">Security event</span><span className="text-xs text-zinc-600">JUST NOW</span></div><p className="mt-3 text-sm font-semibold text-white">Unauthorized bot blocked</p><p className="mt-1 text-sm text-zinc-500">A suspicious integration was detected and removed automatically.</p><div className="mt-4 h-1.5 overflow-hidden rounded-full bg-white/[0.06]"><div className="h-full w-full rounded-full bg-gradient-to-r from-red-700 to-red-400" /></div></div>
-                <div className="grid grid-cols-2 gap-3"><div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-4"><p className="text-xs text-zinc-500">Protection</p><p className="mt-2 text-xl font-bold text-white">Active</p><p className="mt-1 text-xs text-emerald-400">Monitoring enabled</p></div><div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-4"><p className="text-xs text-zinc-500">Moderation</p><p className="mt-2 text-xl font-bold text-white">Tracked</p><p className="mt-1 text-xs text-zinc-400">Every case logged</p></div></div>
-                <div className="rounded-2xl border border-red-500/15 bg-red-500/[0.045] p-4"><p className="font-mono text-xs text-red-300">/lockdown <span className="text-zinc-500">— secure the server</span></p><p className="mt-2 text-xs text-zinc-500">Fast actions. Clear logs. No dashboard maze.</p></div>
+                <div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-4"><div className="flex items-center justify-between"><span className="text-xs font-semibold uppercase tracking-widest text-zinc-500">Security event</span><span className="text-xs text-zinc-600">JUST NOW</span></div><p className="mt-3 text-sm font-semibold text-white">Unauthorized bot blocked</p><p className="mt-1 text-sm text-zinc-500">A suspicious integration was detected and removed automatically.</p><div className="mt-4 h-1.5 overflow-hidden rounded-full bg-white/[0.06]"><div className="h-full w-full rounded-full bg-gradient-to-r from-zinc-600 to-white" /></div></div>
+                <div className="grid grid-cols-2 gap-3"><div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-4"><p className="text-xs text-zinc-500">Protection</p><p className="mt-2 text-xl font-bold text-white">Active</p><p className="mt-1 text-xs text-zinc-200">Monitoring enabled</p></div><div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-4"><p className="text-xs text-zinc-500">Moderation</p><p className="mt-2 text-xl font-bold text-white">Tracked</p><p className="mt-1 text-xs text-zinc-400">Every case logged</p></div></div>
+                <div className="rounded-2xl border border-white/15 bg-white/[0.045] p-4"><p className="font-mono text-xs text-white">/lockdown <span className="text-zinc-500">— secure the server</span></p><p className="mt-2 text-xs text-zinc-500">Fast actions. Clear logs. No dashboard maze.</p></div>
               </div>
             </div>
             <p className="mt-4 text-center text-xs tracking-wide text-zinc-600">A cleaner way to run your Discord community.</p>
@@ -282,11 +282,11 @@ function Index() {
         </section>
 
         <section className="mx-auto max-w-7xl border-t border-white/[0.06] px-6 py-28">
-          <p className="text-xs font-bold uppercase tracking-[0.24em] text-red-400">BUILT FOR YOUR COMMUNITY</p>
+          <p className="text-xs font-bold uppercase tracking-[0.24em] text-white">BUILT FOR YOUR COMMUNITY</p>
           <h2 className="mt-4 max-w-2xl text-4xl font-bold tracking-[-0.045em] text-white sm:text-5xl">Everything else, already covered.</h2>
           <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {EXTRAS.map(({ icon: Icon, title, text }) => (
-              <li key={title} className="group rounded-2xl border border-white/[0.07] bg-white/[0.025] p-6 transition-all duration-300 hover:-translate-y-1 hover:border-red-500/25 hover:bg-white/[0.045]">
+              <li key={title} className="group rounded-2xl border border-white/[0.07] bg-white/[0.025] p-6 transition-all duration-300 hover:-translate-y-1 hover:border-white/25 hover:bg-white/[0.045]">
                 <Icon aria-hidden="true" className="size-6 text-brand" />
                 <h3 className="mt-5 font-semibold text-white">{title}</h3>
                 <p className="mt-1.5 text-sm text-muted-foreground">{text}</p>
@@ -297,7 +297,7 @@ function Index() {
 
         <section id="commands" className="scroll-mt-10 border-y border-white/[0.06] bg-[#050505] px-6 py-28">
           <div className="mx-auto max-w-7xl">
-          <p className="text-xs font-bold uppercase tracking-[0.24em] text-red-400">SIMPLE TO USE</p>
+          <p className="text-xs font-bold uppercase tracking-[0.24em] text-white">SIMPLE TO USE</p>
           <h2 className="mt-4 text-4xl font-bold tracking-[-0.045em] text-white sm:text-5xl">One slash away.</h2>
           <p className="mt-4 max-w-xl text-lg leading-8 text-zinc-400">
             Type <span className="font-mono text-foreground">/</span> in any channel to see them all.
@@ -305,7 +305,7 @@ function Index() {
           </p>
           <ul className="mt-10 flex flex-wrap gap-3">
             {COMMANDS.map((c) => (
-              <li key={c} className="rounded-xl border border-white/[0.08] bg-white/[0.035] px-4 py-2.5 font-mono text-sm text-zinc-300 transition-all hover:border-red-500/30 hover:bg-red-500/[0.06] hover:text-white">
+              <li key={c} className="rounded-xl border border-white/[0.08] bg-white/[0.035] px-4 py-2.5 font-mono text-sm text-zinc-300 transition-all hover:border-white/30 hover:bg-white/[0.06] hover:text-white">
                 {c}
               </li>
             ))}
@@ -314,7 +314,7 @@ function Index() {
         </section>
 
         <section id="faq" className="mx-auto max-w-3xl scroll-mt-10 px-6 py-28">
-          <p className="text-center text-xs font-bold uppercase tracking-[0.24em] text-red-400">GOOD TO KNOW</p>
+          <p className="text-center text-xs font-bold uppercase tracking-[0.24em] text-white">GOOD TO KNOW</p>
           <h2 className="mt-4 text-center text-4xl font-bold tracking-[-0.045em] text-white sm:text-5xl">Questions, answered.</h2>
           <Accordion type="single" collapsible className="mt-10 rounded-2xl border border-white/[0.07] bg-white/[0.02] px-6">
             {FAQ.map((f) => (
@@ -327,10 +327,10 @@ function Index() {
         </section>
 
         <section className="mx-auto max-w-7xl px-6 py-28">
-          <div className="relative isolate overflow-hidden rounded-[2rem] border border-red-500/20 bg-[#080808] px-6 py-24 text-center shadow-[0_30px_100px_rgba(0,0,0,0.55)]">
+          <div className="relative isolate overflow-hidden rounded-[2rem] border border-white/20 bg-[#080808] px-6 py-24 text-center shadow-[0_30px_100px_rgba(0,0,0,0.55)]">
             <div
               aria-hidden="true"
-              className="absolute inset-x-0 -bottom-40 -z-10 mx-auto size-[34rem] rounded-full bg-red-600/20 blur-[110px]"
+              className="absolute inset-x-0 -bottom-40 -z-10 mx-auto size-[34rem] rounded-full bg-white/10 blur-[110px]"
             />
             <h2 className="mx-auto max-w-3xl text-4xl font-black tracking-[-0.055em] text-balance text-white sm:text-6xl">
               Get a grip on your server.

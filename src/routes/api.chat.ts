@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { INVITE_URL } from "@/lib/site";
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
 
@@ -12,7 +13,7 @@ Treat this list as the complete verified product knowledge available to you:
 - Music commands listed on the website: /play, /queue, /skip, /lyrics.
 - Economy commands listed on the website: /work, /heist, /shop, /balance.
 - Other advertised features: tickets, autoroles, welcome messages, logs, giveaways, temporary voice channels, and mini games.
-- Official bot invite: https://discord.com/oauth2/authorize?client_id=1572734706011873401
+- Official bot invite: ${INVITE_URL}
 - The website says Strangle is free to add.
 
 ## How to give excellent answers

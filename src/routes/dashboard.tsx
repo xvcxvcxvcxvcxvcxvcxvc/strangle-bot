@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import {
   ArrowUpRight, Check, ChevronDown, CircleHelp, Command,
   ExternalLink, LayoutDashboard, LogOut, Search, Server, Shield,
-  ShieldAlert, ShieldCheck, Sparkles, X,
+  ShieldAlert, ShieldCheck, Sparkles, X, UserRound, Copy, RefreshCw,
 } from "lucide-react";
 import { BOT_AVATAR_URL, BOT_NAME } from "@/lib/site";
 import { DiscordIcon } from "@/components/site/Logo";
@@ -37,6 +37,31 @@ function Dashboard() {
   const [query, setQuery] = useState("");
   const [loggingOut, setLoggingOut] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
+  const [lookupId, setLookupId] = useState("");
+  const [lookupUser, setLookupUser] = useState<null | { id: string; username: string; displayName: string; discriminator: string | null; avatarUrl: string | null; bannerUrl: string | null; accentColor: number | null; bannerColor: string | null; publicFlags: number; isBot: boolean; isSystem: boolean }>(null);
+  const [lookupLoading, setLookupLoading] = useState(false);
+  const [lookupError, setLookupError] = useState("");
+
+  async function lookupDiscordUser(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setLookupLoading(true);
+    setLookupError("");
+    setLookupUser(null);
+    try {
+      const response = await fetch("/api/discord/user-lookup", {
+        method: "POST", credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId: lookupId.trim() }),
+      });
+      const result = await response.json() as { user?: typeof lookupUser; error?: string };
+      if (!response.ok || !result.user) throw new Error(result.error || "Lookup failed.");
+      setLookupUser(result.user);
+    } catch (error) {
+      setLookupError(error instanceof Error ? error.message : "Couldn't look up that user.");
+    } finally { setLookupLoading(false); }
+  }
+
+  function copyValue(value: string) { void navigator.clipboard?.writeText(value); }
 
   async function load() {
     setLoading(true);
@@ -167,6 +192,42 @@ function Dashboard() {
               <div className="dashboard-stat rounded-2xl border border-white/[0.07] bg-white/[0.025] p-4 sm:p-5"><div className="flex items-center justify-between"><span className="text-[10px] font-medium text-zinc-500">Strangle installed</span><Check size={15} className="text-emerald-400"/></div><div className="mt-3 flex items-end gap-2"><span className="text-3xl font-bold tracking-[-.06em]">{data.guilds?.filter(g=>g.botInstalled===true).length ?? 0}</span><span className="mb-1 text-[9px] text-zinc-600">connected servers</span></div></div>
               <div className="dashboard-stat rounded-2xl border border-white/[0.07] bg-white/[0.025] p-4 sm:p-5"><div className="flex items-center justify-between"><span className="text-[10px] font-medium text-zinc-500">Account status</span><Shield size={15} className="text-emerald-400"/></div><div className="mt-3 flex items-end gap-2"><span className="text-2xl font-bold tracking-[-.05em]">Verified</span><span className="mb-1 text-[9px] text-zinc-600">Discord session</span></div></div>
             </div>
+
+            <section id="user-lookup" className="mb-14 scroll-mt-8">
+              <div className="mb-5 flex items-end justify-between gap-4">
+                <div><p className="mb-2 text-[9px] font-bold uppercase tracking-[0.22em] text-zinc-500">Discord tools</p><h2 className="text-xl font-bold tracking-[-.04em]">User lookup</h2><p className="mt-1.5 text-[11px] text-zinc-600">Look up a Discord profile using its numeric user ID.</p></div>
+                <div className="hidden items-center gap-2 rounded-full border border-white/[0.07] px-3 py-1.5 text-[9px] text-zinc-500 sm:flex"><ShieldCheck size={11}/> Public profile data</div>
+              </div>
+              <div className="rounded-[24px] border border-white/[0.08] bg-gradient-to-br from-[#171719] to-[#0d0d0e] p-5 sm:p-7">
+                <form onSubmit={(event)=>void lookupDiscordUser(event)} className="flex flex-col gap-3 sm:flex-row">
+                  <input value={lookupId} onChange={(event)=>setLookupId(event.target.value)} inputMode="numeric" autoComplete="off" placeholder="Paste Discord user ID..." className="h-12 min-w-0 flex-1 rounded-xl border border-white/[0.09] bg-black/30 px-4 text-[12px] text-white outline-none transition placeholder:text-zinc-700 focus:border-white/25"/>
+                  <button type="submit" disabled={lookupLoading || !lookupId.trim()} className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-white px-5 text-[11px] font-extrabold text-black transition hover:bg-zinc-200 disabled:cursor-not-allowed disabled:opacity-40">{lookupLoading?<RefreshCw size={14} className="animate-spin"/>:<Search size={14}/>} {lookupLoading?"Looking up...":"Find user"}</button>
+                </form>
+                <p className="mt-3 text-[9px] leading-5 text-zinc-600">Tip: Enable Developer Mode in Discord, then right-click a user and choose Copy User ID.</p>
+                {lookupError && <div role="alert" className="mt-4 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-[11px] text-zinc-300">{lookupError}</div>}
+                {lookupUser && <div className="mt-6 overflow-hidden rounded-2xl border border-white/[0.08] bg-black/25">
+                  <div className="relative h-36 overflow-hidden bg-gradient-to-br from-zinc-800 to-zinc-950 sm:h-44">
+                    {lookupUser.bannerUrl?<img src={lookupUser.bannerUrl} alt="User profile banner" className="size-full object-cover"/>:<div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(255,255,255,.13),transparent_65%)]"/>}
+                    <span className="absolute right-4 top-4 rounded-full border border-white/15 bg-black/40 px-2.5 py-1 text-[8px] font-bold uppercase tracking-[0.16em] text-white/70">{lookupUser.isBot?"Bot account":"Discord user"}</span>
+                  </div>
+                  <div className="px-5 pb-5">
+                    <div className="-mt-11 flex flex-wrap items-end justify-between gap-3">
+                      {lookupUser.avatarUrl?<img src={lookupUser.avatarUrl} alt="User avatar" className="size-[88px] rounded-[25px] border-4 border-[#111113] bg-zinc-900 object-cover"/>:<div className="grid size-[88px] place-items-center rounded-[25px] border-4 border-[#111113] bg-zinc-800 text-2xl font-bold">{lookupUser.username.slice(0,1).toUpperCase()}</div>}
+                      <button type="button" onClick={()=>copyValue(lookupUser.id)} className="mb-1 inline-flex items-center gap-2 rounded-lg border border-white/[0.09] px-3 py-2 text-[9px] font-semibold text-zinc-400 transition hover:bg-white/[0.05] hover:text-white"><Copy size={12}/> Copy ID</button>
+                    </div>
+                    <h3 className="mt-4 text-xl font-bold tracking-tight text-white">{lookupUser.displayName}</h3>
+                    <p className="mt-1 text-[11px] text-zinc-500">@{lookupUser.username}{lookupUser.discriminator?"#"+lookupUser.discriminator:""}</p>
+                    <div className="mt-5 grid gap-2 sm:grid-cols-2">
+                      <div className="rounded-xl border border-white/[0.06] bg-white/[0.025] p-3"><p className="text-[8px] font-bold uppercase tracking-[0.16em] text-zinc-600">User ID</p><p className="mt-1.5 break-all font-mono text-[10px] text-zinc-300">{lookupUser.id}</p></div>
+                      <div className="rounded-xl border border-white/[0.06] bg-white/[0.025] p-3"><p className="text-[8px] font-bold uppercase tracking-[0.16em] text-zinc-600">Account created</p><p className="mt-1.5 text-[10px] text-zinc-300">{new Date(Number((BigInt(lookupUser.id)>>22n)+1420070400000n)).toLocaleDateString(undefined,{year:"numeric",month:"long",day:"numeric"})}</p></div>
+                      <div className="rounded-xl border border-white/[0.06] bg-white/[0.025] p-3"><p className="text-[8px] font-bold uppercase tracking-[0.16em] text-zinc-600">Public flags</p><p className="mt-1.5 text-[10px] text-zinc-300">{lookupUser.publicFlags ? lookupUser.publicFlags.toString(2).replace(/0/g,"").length+" public flag(s)" : "No public flags returned"}</p></div>
+                      <div className="rounded-xl border border-white/[0.06] bg-white/[0.025] p-3"><p className="text-[8px] font-bold uppercase tracking-[0.16em] text-zinc-600">Profile banner</p><p className="mt-1.5 text-[10px] text-zinc-300">{lookupUser.bannerUrl?"Available":"No banner set"}</p></div>
+                    </div>
+                    <p className="mt-4 text-[9px] leading-5 text-zinc-600">Only information Discord makes available through its public user profile endpoint is shown. Private account data, messages, email addresses, and IP addresses are not accessible.</p>
+                  </div>
+                </div>}
+              </div>
+            </section>
 
             <div className="mb-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
               <div><h2 className="text-xl font-bold tracking-[-.04em]">Your servers</h2><p className="mt-1.5 text-[11px] text-zinc-600">Select a server to continue.</p></div>

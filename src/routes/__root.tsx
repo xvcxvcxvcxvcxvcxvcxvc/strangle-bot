@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { BOT_AVATAR_URL } from "../lib/site";
 
 function NotFoundComponent() {
   return (
@@ -87,8 +88,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:title", content: "Strangle — the Discord bot that runs your server" },
       { property: "og:description", content: "Strangle is a free Discord bot for moderation, raid protection, music and a server economy." },
       { property: "og:type", content: "website" },
+      { property: "og:image", content: BOT_AVATAR_URL },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
+      { name: "twitter:image", content: BOT_AVATAR_URL },
     ],
     links: [
       {

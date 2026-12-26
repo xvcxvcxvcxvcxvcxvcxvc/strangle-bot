@@ -97,13 +97,16 @@ client.on(Events.InteractionCreate, async (interaction) => {
   if (!interaction.isChatInputCommand() || !interaction.inGuild()) return;
 
   try {
+    // Acknowledge immediately so Discord does not time out while channel operations run.
+    await interaction.deferReply({ ephemeral: true });
+
     if (interaction.commandName === "status") {
       const config = getGuildConfig(interaction.guildId);
       const welcomeStatus = config.welcomeEnabled
         ? `Enabled in <#${config.welcomeChannelId}>`
         : "Disabled";
 
-      await interaction.reply({
+      await interaction.editReply({
         content: [
           "**Strangle status**",
           `• Server: **${interaction.guild.name}**`,
@@ -116,7 +119,7 @@ client.on(Events.InteractionCreate, async (interaction) => {
     }
 
     if (!canManageServer(interaction)) {
-      await interaction.reply({
+      await interaction.editReply({
         content: "You need the **Manage Server** permission to change Strangle settings.",
         ephemeral: true,
       });
@@ -129,7 +132,7 @@ client.on(Events.InteractionCreate, async (interaction) => {
         content: message,
         allowedMentions: { parse: [], repliedUser: false },
       });
-      await interaction.reply({
+      await interaction.editReply({
         content: "Message sent.",
         ephemeral: true,
       });
@@ -145,7 +148,7 @@ client.on(Events.InteractionCreate, async (interaction) => {
         });
       }
 
-      await interaction.reply({
+      await interaction.editReply({
         content: [
           "**Strangle is set up.**",
           "Your server now has its own saved configuration.",
@@ -162,7 +165,7 @@ client.on(Events.InteractionCreate, async (interaction) => {
     if (interaction.commandName === "welcome") {
       const config = getGuildConfig(interaction.guildId);
       if (!config.setupAt) {
-        await interaction.reply({
+        await interaction.editReply({
           content: "Run **/setup** first so Strangle can initialize this server.",
           ephemeral: true,
         });
@@ -178,7 +181,7 @@ client.on(Events.InteractionCreate, async (interaction) => {
         welcomeMessage: message,
       });
 
-      await interaction.reply({
+      await interaction.editReply({
         content: `Welcome messages are now enabled in ${channel}. Preview: ${message.replaceAll("{user}", interaction.user.toString()).replaceAll("{server}", interaction.guild.name)}`,
         ephemeral: true,
         allowedMentions: { parse: [], users: [interaction.user.id] },
@@ -191,7 +194,7 @@ client.on(Events.InteractionCreate, async (interaction) => {
         welcomeEnabled: false,
       });
 
-      await interaction.reply({
+      await interaction.editReply({
         content: "Welcome messages are now disabled for this server.",
         ephemeral: true,
       });
@@ -204,11 +207,7 @@ client.on(Events.InteractionCreate, async (interaction) => {
       ephemeral: true,
     };
 
-    if (interaction.replied || interaction.deferred) {
-      await interaction.followUp(response).catch(() => {});
-    } else {
-      await interaction.reply(response).catch(() => {});
-    }
+    await interaction.editReply(response).catch(() => {});
   }
 });
 

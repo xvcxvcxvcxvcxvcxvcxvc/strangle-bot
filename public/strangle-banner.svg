@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1680" height="560" viewBox="0 0 1680 560" fill="none">
+<defs>
+  <linearGradient id="bg" x1="120" y1="0" x2="1540" y2="560" gradientUnits="userSpaceOnUse"><stop stop-color="#050505"/><stop offset=".52" stop-color="#171719"/><stop offset="1" stop-color="#030303"/></linearGradient>
+  <linearGradient id="metal" x1="330" y1="150" x2="1180" y2="390" gradientUnits="userSpaceOnUse"><stop stop-color="#66666B"/><stop offset=".28" stop-color="#F4F4F5"/><stop offset=".52" stop-color="#85858A"/><stop offset=".76" stop-color="#FAFAFA"/><stop offset="1" stop-color="#77777D"/></linearGradient>
+  <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFF" stop-opacity=".75"/><stop offset="1" stop-color="#777" stop-opacity="0"/></linearGradient>
+  <radialGradient id="glow"><stop stop-color="#FFF" stop-opacity=".12"/><stop offset="1" stop-color="#FFF" stop-opacity="0"/></radialGradient>
+  <filter id="blur"><feGaussianBlur stdDeviation="38"/></filter>
+</defs>
+<rect width="1680" height="560" fill="url(#bg)"/>
+<ellipse cx="850" cy="265" rx="620" ry="260" fill="url(#glow)"/>
+<g opacity=".23" stroke="#A7A7AC" stroke-width="1"><path d="M0 112H1680M0 448H1680M160 0V560M1520 0V560"/><path d="M0 280H1680" stroke-dasharray="3 12"/></g>
+<g opacity=".52" stroke="url(#edge)" stroke-width="2"><path d="M-70 420C190 360 155 120 390 45S670 25 770-55"/><path d="M1750 120C1450 210 1530 420 1280 500s-300 45-390 110"/><path d="M-80 95C130 190 160 310 330 350"/><path d="M1760 465C1540 360 1480 245 1350 210"/></g>
+<g opacity=".58" fill="none" stroke="#D7D7DA"><path d="M195 280l82-82 82 82-82 82-82-82Z" stroke-width="1.5"/><path d="M277 165v230M162 280h230" stroke-width="1"/><path d="M1390 280l82-82 82 82-82 82-82-82Z" stroke-width="1.5"/><path d="M1472 165v230M1357 280h230" stroke-width="1"/></g>
+<g fill="#FFF"><path d="M840 74l15 42 42 15-42 15-15 42-15-42-42-15 42-15 15-42Z" opacity=".92"/><circle cx="277" cy="280" r="3"/><circle cx="1472" cy="280" r="3"/></g>
+<path d="M420 178H1260" stroke="#FFF" stroke-opacity=".12"/>
+<text x="840" y="270" text-anchor="middle" fill="url(#metal)" font-family="Arial,Helvetica,sans-serif" font-size="112" font-style="italic" font-weight="900" letter-spacing="8">STRANGLE</text>
+<text x="840" y="328" text-anchor="middle" fill="#E5E5E7" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="600" letter-spacing="18">DISCORD BOT</text>
+<text x="840" y="405" text-anchor="middle" fill="#A1A1AA" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" letter-spacing="12">MODERN  •  FAST  •  POWERFUL</text>
+<rect x="1380" y="445" width="210" height="58" rx="29" stroke="#AAA" stroke-opacity=".55"/>
+<text x="1485" y="481" text-anchor="middle" fill="#F4F4F5" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" letter-spacing="3">INVITE NOW  ›</text>
+</svg>

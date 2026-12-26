@@ -25,9 +25,9 @@ import {
 import { BOT_AVATAR_URL, BOT_NAME, INVITE_URL } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
-const TITLE = "Strangle — the Discord bot that runs your server";
+const TITLE = "Strangle — one control center for your Discord server";
 const DESCRIPTION =
-  "Strangle is a free Discord bot for moderation, raid protection, music and a server economy. Add it in one click.";
+  "Bring moderation, server protection, music, tickets and community tools together with Strangle — the all-in-one Discord bot built for smoother communities.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -198,10 +198,11 @@ function Index() {
               <span className="block bg-gradient-to-r from-white via-zinc-200 to-zinc-500 bg-clip-text text-transparent">Lose the chaos.</span>
             </h1>
             <p data-reveal="up" className="hero-copy mt-7 max-w-[540px] text-[15px] leading-8 text-zinc-400 sm:text-[17px]">
-              A sharper operating layer for your Discord. Catch suspicious activity, keep staff actions accountable, and give your community more to do — without turning your server into a control panel.
+              Moderation, protection, music, tickets and community tools — all working together. Give your staff the controls they need and your members more reasons to stay.
             </p>
             <div data-reveal="up" className="hero-actions mt-10 flex flex-wrap items-center gap-3">
               <InviteButton size="lg" />
+              <a href="#features" className="inline-flex h-13 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.035] px-6 text-sm font-semibold text-zinc-300 transition hover:border-white/25 hover:bg-white/[0.07] hover:text-white">Explore features <span aria-hidden="true">↓</span></a>
             </div>
           </div>
           <div data-reveal="right" className="hero-preview relative mx-auto w-full max-w-xl lg:ml-auto">
@@ -240,7 +241,7 @@ function Index() {
         </section>
 
         <section id="features" data-reveal="up" className="mx-auto max-w-[1440px] scroll-mt-10 space-y-8 px-6 py-28 sm:space-y-10 sm:px-8 sm:py-32">
-          <div className="mx-auto mb-14 max-w-3xl text-center"><p className="mb-4 font-mono text-[9px] font-bold uppercase tracking-[0.25em] text-zinc-600">STR / SYSTEM INDEX — 04 MODULES</p><p className="inline-flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[0.28em] text-zinc-400"><span className="h-px w-6 bg-zinc-400/70"/> What Strangle brings <span className="h-px w-6 bg-zinc-400/70"/></p><h2 className="mt-5 text-4xl font-black leading-[1.02] tracking-[-0.065em] text-white sm:text-6xl">Everything your server needs.<br/><span className="text-zinc-600">Nothing it doesn’t.</span></h2><p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-zinc-500">A focused toolkit for safer, more organized and more active communities.</p></div>
+          <div className="mx-auto mb-14 max-w-3xl text-center"><p className="mb-4 font-mono text-[9px] font-bold uppercase tracking-[0.25em] text-zinc-600">STR / SYSTEM INDEX — 04 MODULES</p><p className="inline-flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[0.28em] text-zinc-400"><span className="h-px w-6 bg-zinc-400/70"/> What Strangle brings <span className="h-px w-6 bg-zinc-400/70"/></p><h2 className="mt-5 text-4xl font-black leading-[1.02] tracking-[-0.065em] text-white sm:text-6xl">Everything your community needs.<br/><span className="text-zinc-600">In one place.</span></h2><p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-zinc-500">A connected set of tools that helps your team spend less time managing settings and more time building a community.</p></div>
           <Feature
             eyebrow="Raid protection"
             title="Raids and rogue staff, shut down in seconds."

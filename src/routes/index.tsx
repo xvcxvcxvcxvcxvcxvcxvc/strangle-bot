@@ -16,6 +16,7 @@ import { BotMessage, ChatButtons, ChatWindow, UserMessage } from "@/components/s
 import { DiscordIcon, LogoMark } from "@/components/site/Logo";
 import { WaveField } from "@/components/site/WaveField";
 import { StrangleAI } from "@/components/site/StrangleAI";
+import { SignalSprint } from "@/components/site/SignalSprint";
 import {
   Accordion,
   AccordionContent,
@@ -47,6 +48,7 @@ export const Route = createFileRoute("/")({
 
 const NAV = [
   { href: "#features", label: "Features" },
+  { href: "#play", label: "Arcade" },
   { href: "#faq", label: "FAQ" },
   { href: "/dashboard", label: "Dashboard" },
   { href: "https://forms.gle/1kGnHRnArkbK88tF7", label: "Support" },
@@ -331,6 +333,8 @@ function Index() {
             ))}
           </ul>
         </section>
+
+        <SignalSprint />
 
         <section id="faq" data-reveal="up" className="mx-auto max-w-3xl scroll-mt-10 px-6 py-32">
           <p className="text-center text-xs font-bold uppercase tracking-[0.24em] text-white">GOOD TO KNOW</p>

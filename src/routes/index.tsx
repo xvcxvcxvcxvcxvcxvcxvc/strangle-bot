@@ -153,20 +153,27 @@ function Index() {
 
   return (
     <div className="min-h-screen">
-      <header className="fixed inset-x-0 top-0 z-30 border-b border-white/[0.07] bg-black/80 backdrop-blur-2xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-4">
-          <a href="#top" className="flex items-center gap-3 text-xl font-bold tracking-tight">
+      <header className="fixed inset-x-0 top-0 z-30 border-b border-white/[0.07] bg-black/85 backdrop-blur-2xl">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-3 px-5 py-3 sm:px-6 sm:py-4">
+          <a href="#top" aria-label={`${BOT_NAME} home`} className="flex items-center gap-3 text-xl font-bold tracking-tight">
             <LogoMark />
             {BOT_NAME.toLowerCase()}
           </a>
-          <nav aria-label="Main" className="hidden items-center gap-8 text-sm font-medium text-zinc-400 md:flex">
+          <nav aria-label="Main navigation" className="hidden items-center gap-8 text-sm font-medium text-zinc-400 md:flex">
             {NAV.map((n) => (
-              <a key={n.href} href={n.href} className="transition-colors hover:text-foreground">
+              <a key={n.href} href={n.href} className="transition-colors hover:text-white">
                 {n.label}
               </a>
             ))}
           </nav>
-          <InviteButton />
+          <InviteButton className="h-10 px-4 text-xs sm:h-11 sm:px-5 sm:text-sm" />
+          <nav aria-label="Mobile navigation" className="order-3 flex w-full items-center justify-center gap-7 border-t border-white/[0.07] pt-3 text-xs font-medium text-zinc-400 md:hidden">
+            {NAV.map((n) => (
+              <a key={n.href} href={n.href} className="transition-colors hover:text-white">
+                {n.label}
+              </a>
+            ))}
+          </nav>
         </div>
       </header>
 
@@ -187,7 +194,7 @@ function Index() {
               </span>
               <span className="text-left">
                 <span className="block text-sm font-semibold text-foreground">{BOT_NAME}</span>
-                <span className="block text-xs text-zinc-400">DISCORD BOT · READY TO DEPLOY</span>
+                <span className="block text-xs text-zinc-400">DISCORD BOT · SERVER TOOLKIT</span>
               </span>
             </div>
             <h1 data-reveal="up" className="hero-title max-w-3xl text-5xl font-black leading-[0.98] tracking-[-0.065em] text-balance text-white sm:text-7xl lg:text-[5.6rem]">
@@ -212,15 +219,15 @@ function Index() {
             <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#090909] shadow-[0_30px_100px_rgba(0,0,0,0.75)]">
               <div className="flex items-center justify-between border-b border-white/[0.07] px-5 py-4">
                 <div className="flex items-center gap-3"><img src={BOT_AVATAR_URL} alt="" className="size-9 rounded-xl" /><div><p className="text-sm font-semibold text-white">Strangle</p><p className="text-xs text-zinc-500">SERVER CONTROL</p></div></div>
-                <span className="rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 text-[10px] font-bold tracking-wider text-zinc-200">ONLINE</span>
+                <span className="rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 text-[10px] font-bold tracking-wider text-zinc-200">PREVIEW</span>
               </div>
               <div className="space-y-4 p-5 sm:p-7">
-                <div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-4"><div className="flex items-center justify-between"><span className="text-xs font-semibold uppercase tracking-widest text-zinc-500">Security event</span><span className="text-xs text-zinc-600">JUST NOW</span></div><p className="mt-3 text-sm font-semibold text-white">Unauthorized bot blocked</p><p className="mt-1 text-sm text-zinc-500">A suspicious integration was detected and removed automatically.</p><div className="mt-4 h-1.5 overflow-hidden rounded-full bg-white/[0.06]"><div className="h-full w-full rounded-full bg-gradient-to-r from-zinc-600 to-white" /></div></div>
-                <div className="grid grid-cols-2 gap-3"><div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-4"><p className="text-xs text-zinc-500">Protection</p><p className="mt-2 text-xl font-bold text-white">Active</p><p className="mt-1 text-xs text-zinc-200">Monitoring enabled</p></div><div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-4"><p className="text-xs text-zinc-500">Moderation</p><p className="mt-2 text-xl font-bold text-white">Tracked</p><p className="mt-1 text-xs text-zinc-400">Every case logged</p></div></div>
+                <div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-4"><div className="flex items-center justify-between"><span className="text-xs font-semibold uppercase tracking-widest text-zinc-500">Example activity</span><span className="text-xs text-zinc-600">UI PREVIEW</span></div><p className="mt-3 text-sm font-semibold text-white">Unapproved bot detected</p><p className="mt-1 text-sm text-zinc-500">An example of how a security alert can appear in your server.</p><div className="mt-4 h-1.5 overflow-hidden rounded-full bg-white/[0.06]"><div className="h-full w-full rounded-full bg-gradient-to-r from-zinc-600 to-white" /></div></div>
+                <div className="grid grid-cols-2 gap-3"><div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-4"><p className="text-xs text-zinc-500">Protection</p><p className="mt-2 text-xl font-bold text-white">Active</p><p className="mt-1 text-xs text-zinc-200">Protection tools</p></div><div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-4"><p className="text-xs text-zinc-500">Moderation</p><p className="mt-2 text-xl font-bold text-white">Tracked</p><p className="mt-1 text-xs text-zinc-400">Moderation tools</p></div></div>
                 <div className="rounded-2xl border border-white/15 bg-white/[0.045] p-4"><p className="font-mono text-xs text-white">/lockdown <span className="text-zinc-500">— secure the server</span></p><p className="mt-2 text-xs text-zinc-500">Fast actions. Clear logs. No dashboard maze.</p></div>
               </div>
             </div>
-            <p className="mt-4 text-center text-xs tracking-wide text-zinc-600">A cleaner way to run your Discord community.</p>
+            <p className="mt-4 text-center text-xs tracking-wide text-zinc-600">Illustrative preview — not live server data.</p>
           </div>
           </div>
         </section>

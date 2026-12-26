@@ -10,17 +10,60 @@ const SUGGESTIONS = [
   "Which protection features should I use?",
 ];
 
+function cleanSpeechText(text: string) {
+  return text
+    .replace(/```[\s\S]*?```/g, " Code example omitted. ")
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, "$1")
+    .replace(/https?:\/\/\S+/g, "")
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/^\s{0,3}#{1,6}\s+/gm, "")
+    .replace(/^\s*[-*+]\s+/gm, "")
+    .replace(/^\s*\d+[.)]\s+/gm, "")
+    .replace(/[>*_~]/g, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+function chooseEnglishVoice(voices: SpeechSynthesisVoice[]) {
+  const english = voices.filter((voice) => voice.lang.toLowerCase().startsWith("en"));
+  const score = (voice: SpeechSynthesisVoice) => {
+    const name = voice.name.toLowerCase();
+    let value = voice.lang.toLowerCase() === "en-us" ? 8 : 0;
+    if (/aria|jenny|ava|samantha|natural|neural/.test(name)) value += 12;
+    if (/microsoft/.test(name)) value += 8;
+    if (/google/.test(name)) value += 7;
+    if (/online|premium/.test(name)) value += 5;
+    if (/zira|david|mark|guy/.test(name)) value += 3;
+    if (/compact|espeak|default/.test(name)) value -= 8;
+    return value;
+  };
+  return english.sort((a, b) => score(b) - score(a))[0];
+}
+
 function speakText(text: string) {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) return false;
-  window.speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(text.replace(/\`{1,3}([^\`]+)\`{1,3}/g, "$1").replace(/[*#_>]/g, ""));
-  utterance.rate = 1;
-  utterance.pitch = 1;
-  const voices = window.speechSynthesis.getVoices();
-  const preferred = voices.find((voice) => voice.lang.startsWith("en") && /natural|google|microsoft/i.test(voice.name))
-    ?? voices.find((voice) => voice.lang.startsWith("en"));
-  if (preferred) utterance.voice = preferred;
-  window.speechSynthesis.speak(utterance);
+  const spokenText = cleanSpeechText(text);
+  if (!spokenText) return false;
+
+  const synthesis = window.speechSynthesis;
+  synthesis.cancel();
+
+  const speak = () => {
+    const utterance = new SpeechSynthesisUtterance(spokenText);
+    const preferred = chooseEnglishVoice(synthesis.getVoices());
+    if (preferred) utterance.voice = preferred;
+    utterance.lang = preferred?.lang || "en-US";
+    utterance.rate = 0.94;
+    utterance.pitch = 1.02;
+    utterance.volume = 1;
+    synthesis.speak(utterance);
+  };
+
+  if (synthesis.getVoices().length) speak();
+  else {
+    synthesis.addEventListener("voiceschanged", speak, { once: true });
+    synthesis.getVoices();
+  }
   return true;
 }
 

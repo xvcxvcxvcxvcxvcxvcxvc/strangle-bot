@@ -10,7 +10,7 @@ import {
   Ticket,
   type LucideIcon,
 } from "lucide-react";
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 
 import { BotMessage, ChatButtons, ChatWindow, UserMessage } from "@/components/site/ChatMock";
 import { DiscordIcon, LogoMark } from "@/components/site/Logo";
@@ -119,7 +119,7 @@ function Feature({
   children: ReactNode;
 }) {
   return (
-    <div className="group grid items-center gap-10 rounded-[2rem] border border-white/[0.07] bg-gradient-to-br from-white/[0.035] to-transparent p-6 sm:p-10 lg:grid-cols-2 lg:gap-16 lg:p-12">
+    <div data-reveal="up" className="group grid items-center gap-10 rounded-[2rem] border border-white/[0.07] bg-gradient-to-br from-white/[0.035] to-transparent p-6 sm:p-10 lg:grid-cols-2 lg:gap-16 lg:p-12">
       <div className={cn(flip && "lg:order-2")}>
         <p className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.24em] text-white"><span className="h-px w-7 bg-white" />{eyebrow}</p>
         <h2 className="mt-4 text-3xl font-bold leading-tight tracking-[-0.04em] text-balance text-white sm:text-5xl">
@@ -128,12 +128,29 @@ function Feature({
         <p className="mt-5 max-w-md text-base leading-8 text-zinc-400 sm:text-lg">{text}</p>
       </div>
       <div className={cn(flip && "lg:order-1")}>{children}</div>
-      <StrangleAI />
     </div>
   );
 }
 
 function Index() {
+  useEffect(() => {
+    const items = document.querySelectorAll<HTMLElement>("[data-reveal]");
+    if (!("IntersectionObserver" in window)) {
+      items.forEach((item) => item.classList.add("is-visible"));
+      return;
+    }
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -48px 0px" });
+    items.forEach((item) => observer.observe(item));
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <div className="min-h-screen">
       <header className="fixed inset-x-0 top-0 z-30 border-b border-white/[0.07] bg-black/80 backdrop-blur-2xl">
@@ -172,14 +189,14 @@ function Index() {
                 <span className="block text-xs text-zinc-400">DISCORD BOT · READY TO DEPLOY</span>
               </span>
             </div>
-            <h1 className="max-w-3xl text-5xl font-black leading-[0.98] tracking-[-0.065em] text-balance text-white sm:text-7xl lg:text-[5.6rem]">
+            <h1 data-reveal="up" className="hero-title max-w-3xl text-5xl font-black leading-[0.98] tracking-[-0.065em] text-balance text-white sm:text-7xl lg:text-[5.6rem]">
               Your server.
               <span className="block bg-gradient-to-r from-white via-zinc-200 to-zinc-500 bg-clip-text text-transparent">{BOT_NAME.toLowerCase()} in control.</span>
             </h1>
-            <p className="mt-7 max-w-xl text-lg leading-8 text-zinc-400 sm:text-xl">
+            <p data-reveal="up" className="hero-copy mt-7 max-w-xl text-lg leading-8 text-zinc-400 sm:text-xl">
               The tools your community needs, without the clutter. Lock down raids, keep moderation accountable, play music and build an economy — all from Discord.
             </p>
-            <div className="mt-10 flex flex-wrap items-center gap-3">
+            <div data-reveal="up" className="hero-actions mt-10 flex flex-wrap items-center gap-3">
               <InviteButton size="lg" />
               <a
                 href="#commands"
@@ -206,7 +223,7 @@ function Index() {
           </div>
         </section>
 
-        <section id="features" className="mx-auto max-w-7xl scroll-mt-10 space-y-8 px-6 py-28 sm:space-y-10">
+        <section id="features" data-reveal="up" className="mx-auto max-w-7xl scroll-mt-10 space-y-8 px-6 py-28 sm:space-y-10">
           <Feature
             eyebrow="Raid protection"
             title="Raids and rogue staff, shut down in seconds."
@@ -283,7 +300,7 @@ function Index() {
           </Feature>
         </section>
 
-        <section className="mx-auto max-w-7xl border-t border-white/[0.06] px-6 py-28">
+        <section data-reveal="up" className="mx-auto max-w-7xl border-t border-white/[0.06] px-6 py-28">
           <p className="text-xs font-bold uppercase tracking-[0.24em] text-white">BUILT FOR YOUR COMMUNITY</p>
           <h2 className="mt-4 max-w-2xl text-4xl font-bold tracking-[-0.045em] text-white sm:text-5xl">Everything else, already covered.</h2>
           <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -297,7 +314,7 @@ function Index() {
           </ul>
         </section>
 
-        <section id="commands" className="scroll-mt-10 border-y border-white/[0.06] bg-[#050505] px-6 py-28">
+        <section id="commands" data-reveal="up" className="scroll-mt-10 border-y border-white/[0.06] bg-[#050505] px-6 py-28">
           <div className="mx-auto max-w-7xl">
           <p className="text-xs font-bold uppercase tracking-[0.24em] text-white">SIMPLE TO USE</p>
           <h2 className="mt-4 text-4xl font-bold tracking-[-0.045em] text-white sm:text-5xl">One slash away.</h2>
@@ -315,7 +332,7 @@ function Index() {
           </div>
         </section>
 
-        <section id="faq" className="mx-auto max-w-3xl scroll-mt-10 px-6 py-28">
+        <section id="faq" data-reveal="up" className="mx-auto max-w-3xl scroll-mt-10 px-6 py-28">
           <p className="text-center text-xs font-bold uppercase tracking-[0.24em] text-white">GOOD TO KNOW</p>
           <h2 className="mt-4 text-center text-4xl font-bold tracking-[-0.045em] text-white sm:text-5xl">Questions, answered.</h2>
           <Accordion type="single" collapsible className="mt-10 rounded-2xl border border-white/[0.07] bg-white/[0.02] px-6">
@@ -328,8 +345,8 @@ function Index() {
           </Accordion>
         </section>
 
-        <section className="mx-auto max-w-7xl px-6 py-28">
-          <div className="relative isolate overflow-hidden rounded-[2rem] border border-white/20 bg-[#080808] px-6 py-24 text-center shadow-[0_30px_100px_rgba(0,0,0,0.55)]">
+        <section data-reveal="up" className="mx-auto max-w-7xl px-6 py-28">
+          <div className="cta-panel relative isolate overflow-hidden rounded-[2rem] border border-white/20 bg-[#080808] px-6 py-24 text-center shadow-[0_30px_100px_rgba(0,0,0,0.55)]">
             <div
               aria-hidden="true"
               className="absolute inset-x-0 -bottom-40 -z-10 mx-auto size-[34rem] rounded-full bg-white/10 blur-[110px]"

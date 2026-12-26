@@ -168,3 +168,138 @@
   .wave-line, .star { animation: none; }
   html { scroll-behavior: auto; }
 }
+
+
+/* Premium motion system: restrained, layered, and respectful of reduced-motion settings. */
+[data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 30px, 0) scale(.99);
+  filter: blur(7px);
+  transition:
+    opacity 850ms cubic-bezier(.2,.75,.2,1),
+    transform 950ms cubic-bezier(.2,.75,.2,1),
+    filter 850ms cubic-bezier(.2,.75,.2,1);
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: opacity, transform, filter;
+}
+[data-reveal="left"] { transform: translate3d(-42px, 12px, 0) scale(.985); }
+[data-reveal="right"] { transform: translate3d(42px, 12px, 0) scale(.985); }
+[data-reveal].is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  filter: blur(0);
+}
+[data-reveal="up"]:nth-child(2) { --reveal-delay: 90ms; }
+[data-reveal="up"]:nth-child(3) { --reveal-delay: 160ms; }
+
+.hero-badge {
+  animation: hero-arrive 900ms cubic-bezier(.2,.8,.2,1) both;
+}
+.hero-title {
+  animation: hero-arrive 950ms 90ms cubic-bezier(.2,.8,.2,1) both;
+}
+.hero-copy {
+  animation: hero-arrive 950ms 180ms cubic-bezier(.2,.8,.2,1) both;
+}
+.hero-actions {
+  animation: hero-arrive 950ms 270ms cubic-bezier(.2,.8,.2,1) both;
+}
+.hero-preview {
+  animation: hero-float 8s ease-in-out 1s infinite;
+}
+.hero-preview > div:last-of-type {
+  transition: transform 700ms cubic-bezier(.2,.8,.2,1), border-color 500ms ease, box-shadow 500ms ease;
+}
+.hero-preview:hover > div:last-of-type {
+  transform: translateY(-7px) rotateX(1deg);
+  border-color: rgb(255 255 255 / 22%);
+  box-shadow: 0 38px 120px rgb(255 255 255 / 8%), 0 30px 100px rgb(0 0 0 / 75%);
+}
+.group[data-reveal] {
+  transition-delay: 80ms;
+}
+.group[data-reveal]:hover {
+  border-color: rgb(255 255 255 / 16%);
+  box-shadow: 0 28px 90px rgb(255 255 255 / 3%);
+}
+#features > [data-reveal],
+#faq [data-reveal] {
+  transform-origin: center;
+}
+#commands li,
+#features li {
+  transition:
+    transform 350ms cubic-bezier(.2,.8,.2,1),
+    border-color 350ms ease,
+    background-color 350ms ease,
+    box-shadow 350ms ease;
+}
+#commands li:hover,
+#features li:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 14px 40px rgb(255 255 255 / 5%);
+}
+header {
+  transition: background-color 350ms ease, border-color 350ms ease, backdrop-filter 350ms ease;
+}
+header a,
+footer a {
+  transition: color 250ms ease, opacity 250ms ease, transform 250ms ease;
+}
+header a:hover { transform: translateY(-1px); }
+a.bg-primary {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+a.bg-primary::after {
+  content: "";
+  position: absolute;
+  inset: -120% auto -120% -45%;
+  width: 34%;
+  transform: rotate(22deg) translateX(-220%);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 38%), transparent);
+  transition: transform 850ms cubic-bezier(.2,.8,.2,1);
+  pointer-events: none;
+}
+a.bg-primary:hover::after { transform: rotate(22deg) translateX(620%); }
+.cta-panel {
+  box-shadow: 0 30px 100px rgb(0 0 0 / 55%), inset 0 1px 0 rgb(255 255 255 / 8%);
+}
+.cta-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: .55;
+  background:
+    radial-gradient(ellipse at 50% 115%, rgb(255 255 255 / 14%), transparent 55%),
+    linear-gradient(135deg, rgb(255 255 255 / 4%), transparent 45%);
+  animation: ambient-breathe 8s ease-in-out infinite alternate;
+}
+@keyframes hero-arrive {
+  from { opacity: 0; transform: translate3d(0, 22px, 0); filter: blur(8px); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); filter: blur(0); }
+}
+@keyframes hero-float {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -10px, 0); }
+}
+@keyframes ambient-breathe {
+  from { opacity: .28; transform: scale(.96); }
+  to { opacity: .72; transform: scale(1.04); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal], [data-reveal].is-visible {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    transition: none;
+    will-change: auto;
+  }
+  .hero-badge, .hero-title, .hero-copy, .hero-actions, .hero-preview,
+  .cta-panel::before, a.bg-primary::after {
+    animation: none;
+    transition: none;
+  }
+}

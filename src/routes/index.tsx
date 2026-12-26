@@ -194,8 +194,8 @@ function Index() {
             </div>
             <p className="hero-kicker mb-5 flex items-center gap-3 font-mono text-[9px] font-bold uppercase tracking-[0.28em] text-zinc-500"><span className="h-px w-8 bg-zinc-500"/> Independent server systems <span className="text-zinc-700">/ 001</span></p>
             <h1 data-reveal="up" className="hero-title max-w-3xl text-5xl font-black leading-[0.88] tracking-[-0.085em] text-balance text-white sm:text-7xl lg:text-[6.5rem]">
-              Keep control.
-              <span className="block bg-gradient-to-r from-white via-zinc-200 to-zinc-500 bg-clip-text text-transparent">Lose the chaos.</span>
+              One bot.
+              <span className="block bg-gradient-to-r from-white via-zinc-200 to-zinc-500 bg-clip-text text-transparent">Your server, handled.</span>
             </h1>
             <p data-reveal="up" className="hero-copy mt-7 max-w-[540px] text-[15px] leading-8 text-zinc-400 sm:text-[17px]">
               Moderation, protection, music, tickets and community tools — all working together. Give your staff the controls they need and your members more reasons to stay.

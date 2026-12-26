@@ -51,12 +51,6 @@ const NAV = [
   { href: "https://forms.gle/1kGnHRnArkbK88tF7", label: "Support" },
 ];
 
-const COMMANDS = [
-  "/ban", "/timeout", "/warn", "/purge", "/lockdown", "/antiraid", "/whitelist", "/play",
-  "/queue", "/skip", "/lyrics", "/work", "/heist", "/shop", "/balance", "/ticket",
-  "/autorole", "/welcome", "/logs", "/giveaway",
-];
-
 const EXTRAS: { icon: LucideIcon; title: string; text: string }[] = [
   { icon: Ticket, title: "Tickets", text: "Private support threads opened from a single button." },
   { icon: Tags, title: "Roles", text: "Auto roles on join and pick-your-own role menus." },

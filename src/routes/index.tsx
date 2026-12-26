@@ -48,6 +48,7 @@ export const Route = createFileRoute("/")({
 const NAV = [
   { href: "#features", label: "Features" },
   { href: "#faq", label: "FAQ" },
+  { href: "/dashboard", label: "Dashboard" },
   { href: "https://forms.gle/1kGnHRnArkbK88tF7", label: "Support" },
 ];
 

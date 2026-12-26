@@ -71,14 +71,13 @@ export const Route = createFileRoute("/api/discord/callback")({
           };
           const encrypted = await sealSession(session);
 
-          return new Response(null, {
-            status: 302,
-            headers: {
-              Location: new URL("/dashboard", url.origin).toString(),
-              "Set-Cookie": [sessionCookie(encrypted), clearStateCookie()].join(", "),
-              "Cache-Control": "no-store",
-            },
+          const headers = new Headers({
+            Location: new URL("/dashboard", url.origin).toString(),
+            "Cache-Control": "no-store",
           });
+          headers.append("Set-Cookie", sessionCookie(encrypted));
+          headers.append("Set-Cookie", clearStateCookie());
+          return new Response(null, { status: 302, headers });
         } catch (error) {
           console.error("Discord OAuth callback failed:", error);
           return Response.redirect(new URL("/dashboard?error=oauth", url.origin), 303);

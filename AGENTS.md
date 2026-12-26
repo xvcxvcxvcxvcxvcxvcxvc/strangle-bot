@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Site-wide values (bot name, invite link) live in `src/lib/site.ts`; pages import them rather than repeating them, so one edit changes every button.
+- The site is dark-only: palette tokens sit in `:root` in `src/styles.css`, with no `.dark` block.

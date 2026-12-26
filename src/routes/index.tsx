@@ -205,7 +205,8 @@ function Index() {
                 See the commands
               </a>
             </div>
-          <div className="relative mx-auto w-full max-w-xl lg:ml-auto">
+          </div>
+          <div data-reveal="right" className="hero-preview relative mx-auto w-full max-w-xl lg:ml-auto">
             <div className="absolute -inset-8 rounded-[2.5rem] bg-white/10 blur-3xl" />
             <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#090909] shadow-[0_30px_100px_rgba(0,0,0,0.75)]">
               <div className="flex items-center justify-between border-b border-white/[0.07] px-5 py-4">

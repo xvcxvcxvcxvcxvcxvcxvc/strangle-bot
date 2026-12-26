@@ -24,6 +24,8 @@ Important accuracy rules:
 - If a question is unrelated to Strangle, briefly say you specialize in Strangle and steer back.
 - Be friendly, concise, clear, and practical. Format commands using backticks.`;
 
+const requestBuckets = new Map<string, { count: number; resetAt: number }>();
+
 function jsonError(message: string, status: number) {
   return Response.json({ error: message }, { status });
 }
@@ -32,6 +34,29 @@ export const Route = createFileRoute("/api/chat")({
   server: {
     handlers: {
       POST: async ({ request }) => {
+        const origin = request.headers.get("origin");
+        if (origin && origin !== new URL(request.url).origin) {
+          return jsonError("This request is not allowed.", 403);
+        }
+
+        const ip = request.headers.get("cf-connecting-ip")
+          ?? request.headers.get("x-forwarded-for")?.split(",")[0]?.trim()
+          ?? "anonymous";
+        const now = Date.now();
+        const bucket = requestBuckets.get(ip);
+        if (!bucket || now >= bucket.resetAt) {
+          requestBuckets.set(ip, { count: 1, resetAt: now + 60_000 });
+        } else if (bucket.count >= 10) {
+          return jsonError("You're sending questions too quickly. Wait a minute and try again.", 429);
+        } else {
+          bucket.count += 1;
+        }
+        if (requestBuckets.size > 1000) {
+          for (const [key, value] of requestBuckets) {
+            if (now >= value.resetAt) requestBuckets.delete(key);
+          }
+        }
+
         let body: { messages?: ChatMessage[] };
         try {
           body = await request.json();

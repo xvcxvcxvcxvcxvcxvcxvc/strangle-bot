@@ -4,7 +4,7 @@ import {
   Grid3X3, Keyboard, MousePointer2, Puzzle, RotateCcw, Search, Sparkles,
   Target, Trophy, Zap,
 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 export const Route = createFileRoute("/arcade")({
   head: () => ({
@@ -195,9 +195,10 @@ function TypingGame() {
 }
 
 function SequenceGame() {
-  const [sequence,setSequence]=useState<number[]>([]); const [step,setStep]=useState(0); const [playing,setPlaying]=useState(false); const [message,setMessage]=useState("Start the sequence and repeat it.");
-  const start=()=>{const next=[Math.floor(Math.random()*4)];setSequence(next);setStep(0);setPlaying(true);setMessage("Watch the pattern, then repeat it.");};
-  const choose=(n:number)=>{if(!playing)return;if(sequence[step]!==n){setPlaying(false);setMessage("Not quite. You reached level "+sequence.length+".");return;}if(step===sequence.length-1){const next=[...sequence,Math.floor(Math.random()*4)];setSequence(next);setStep(0);setMessage("Correct! Next level.");}else setStep(step+1);};
+  const [sequence,setSequence]=useState<number[]>([]); const [step,setStep]=useState(0); const [playing,setPlaying]=useState(false); const [showPattern,setShowPattern]=useState(false); const [message,setMessage]=useState("Start the sequence and repeat it.");
+  useEffect(()=>{if(!showPattern)return;const timer=window.setTimeout(()=>setShowPattern(false),Math.max(1100,sequence.length*430));return()=>window.clearTimeout(timer);},[showPattern,sequence]);
+  const start=()=>{setSequence([Math.floor(Math.random()*4)]);setStep(0);setPlaying(true);setShowPattern(true);setMessage("Memorize the pattern...");};
+  const choose=(n:number)=>{if(!playing||showPattern)return;if(sequence[step]!==n){setPlaying(false);setMessage("Not quite. You reached level "+sequence.length+".");return;}if(step===sequence.length-1){setSequence([...sequence,Math.floor(Math.random()*4)]);setStep(0);setShowPattern(true);setMessage("Correct! Memorize the next pattern.");}else setStep(step+1);};
   const colors=["bg-zinc-100","bg-zinc-400","bg-zinc-600","bg-zinc-800"];
-  return <div className="mx-auto max-w-sm text-center"><GameHeading title="Sequence" subtitle="Remember the order and repeat it." onReset={()=>{setSequence([]);setStep(0);setPlaying(false);setMessage("Start the sequence and repeat it.");}} /><p className="mb-5 text-sm text-zinc-400">{message}</p><div className="mx-auto grid max-w-[270px] grid-cols-2 gap-3">{colors.map((c,i)=><button key={i} onClick={()=>choose(i)} disabled={!playing} className={"aspect-square rounded-2xl border border-white/10 "+c+" opacity-80 transition hover:opacity-100 active:scale-95 disabled:opacity-40"} aria-label={"Tile "+(i+1)} />)}</div><p className="my-5 text-sm text-zinc-500">Level <b className="text-white">{sequence.length}</b></p><button onClick={start} className={primary}>{playing?"Restart sequence":"Start game"}</button></div>;
+  return <div className="mx-auto max-w-sm text-center"><GameHeading title="Sequence" subtitle="Remember the order and repeat it." onReset={()=>{setSequence([]);setStep(0);setPlaying(false);setShowPattern(false);setMessage("Start the sequence and repeat it.");}} /><p className="mb-5 text-sm text-zinc-400">{message}</p>{showPattern&&<p className="mb-3 text-xs font-semibold text-zinc-500">WATCH: {sequence.map((n)=>n+1).join(" · ")}</p>}<div className="mx-auto grid max-w-[270px] grid-cols-2 gap-3">{colors.map((c,i)=><button key={i} onClick={()=>choose(i)} disabled={!playing||showPattern} className={"aspect-square rounded-2xl border border-white/10 "+c+" opacity-80 transition hover:opacity-100 active:scale-95 disabled:opacity-40"} aria-label={"Tile "+(i+1)} />)}</div><p className="my-5 text-sm text-zinc-500">Level <b className="text-white">{sequence.length}</b></p><button onClick={start} className={primary}>{playing?"Restart sequence":"Start game"}</button></div>;
 }

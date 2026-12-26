@@ -13,7 +13,7 @@ export const Route = createFileRoute("/api/bitcoin/monitor")({
   server: {
     handlers: {
       GET: async () => {
-        const headers = { "Cache-Control": "no-store", "Access-Control-Allow-Origin": "same-origin" };
+        const headers = { "Cache-Control": "no-store" };
         try {
           const controller = new AbortController();
           const timeout = setTimeout(() => controller.abort(), 9000);

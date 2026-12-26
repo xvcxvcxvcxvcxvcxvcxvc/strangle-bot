@@ -17,7 +17,10 @@ type DashboardData = {
   error?: string;
 };
 
-export const Route = createFileRoute("/dashboard")({ component: Dashboard });
+export const Route = createFileRoute("/dashboard")({
+  head: () => ({ meta: [{ title: "Dashboard — Strangle" }, { name: "description", content: "Manage your Strangle Discord servers." }] }),
+  component: Dashboard,
+});
 
 function discordAvatar(user: NonNullable<DashboardData["user"]>) {
   if (user.avatar) return `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=128`;

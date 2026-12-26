@@ -32,7 +32,7 @@
  */
 
 @theme inline {
-  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
   --color-surface: var(--surface);
   --color-chat: var(--chat);
   --color-chat-embed: var(--chat-embed);

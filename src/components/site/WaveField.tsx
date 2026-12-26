@@ -1,15 +1,13 @@
-// Decorative hero backdrop: a field of drifting lines and faint stars.
-// Everything is computed deterministically so server and browser render the same markup.
-
+// Decorative hero backdrop kept deliberately light for fast rendering.
 const WIDTH = 1600;
-const LINES = 22;
+const LINES = 12;
 
 function linePath(i: number): string {
-  const baseY = 30 + i * 21;
-  const amp = 6 + i * 1.1;
+  const baseY = 38 + i * 37;
+  const amp = 5 + i * 0.65;
   let d = "";
-  for (let x = -80; x <= WIDTH + 80; x += 40) {
-    const y = baseY + Math.sin(x / 210 + i * 0.42) * amp + Math.sin(x / 90 + i) * (amp / 5);
+  for (let x = -80; x <= WIDTH + 80; x += 56) {
+    const y = baseY + Math.sin(x / 230 + i * 0.42) * amp + Math.sin(x / 105 + i) * (amp / 5);
     d += `${x === -80 ? "M" : "L"}${x} ${y.toFixed(1)} `;
   }
   return d.trim();
@@ -31,7 +29,7 @@ function stars(count: number) {
 }
 
 const PATHS = Array.from({ length: LINES }, (_, i) => linePath(i));
-const STARS = stars(60);
+const STARS = stars(24);
 
 export function WaveField() {
   return (
@@ -49,11 +47,7 @@ export function WaveField() {
           }}
         />
       ))}
-      <svg
-        viewBox={`0 0 ${WIDTH} 520`}
-        preserveAspectRatio="none"
-        className="absolute inset-x-0 bottom-0 h-[55%] w-full"
-      >
+      <svg viewBox={`0 0 ${WIDTH} 520`} preserveAspectRatio="none" className="absolute inset-x-0 bottom-0 h-[55%] w-full">
         {PATHS.map((d, i) => (
           <path
             key={i}

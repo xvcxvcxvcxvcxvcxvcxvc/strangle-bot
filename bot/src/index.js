@@ -123,6 +123,19 @@ client.on(Events.InteractionCreate, async (interaction) => {
       return;
     }
 
+    if (interaction.commandName === "say") {
+      const message = interaction.options.getString("message", true);
+      await interaction.channel.send({
+        content: message,
+        allowedMentions: { parse: [], repliedUser: false },
+      });
+      await interaction.reply({
+        content: "Message sent.",
+        ephemeral: true,
+      });
+      return;
+    }
+
     if (interaction.commandName === "setup") {
       const config = await ensureGuild(interaction.guildId);
       if (!config.setupAt) {

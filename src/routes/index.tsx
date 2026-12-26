@@ -222,7 +222,7 @@ function Index() {
         </section>
 
         <section id="features" data-reveal="up" className="mx-auto max-w-[1440px] scroll-mt-10 space-y-8 px-6 py-28 sm:space-y-10 sm:px-8 sm:py-32">
-          <div className="mx-auto mb-14 max-w-3xl text-center"><p className="inline-flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[0.28em] text-red-300/75"><span className="h-px w-6 bg-red-400/70"/> What Strangle brings <span className="h-px w-6 bg-red-400/70"/></p><h2 className="mt-5 text-4xl font-black leading-[1.02] tracking-[-0.065em] text-white sm:text-6xl">Everything your server needs.<br/><span className="text-zinc-600">Nothing it doesn’t.</span></h2><p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-zinc-500">A focused toolkit for safer, more organized and more active communities.</p></div>
+          <div className="mx-auto mb-14 max-w-3xl text-center"><p className="inline-flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[0.28em] text-zinc-400"><span className="h-px w-6 bg-zinc-400/70"/> What Strangle brings <span className="h-px w-6 bg-zinc-400/70"/></p><h2 className="mt-5 text-4xl font-black leading-[1.02] tracking-[-0.065em] text-white sm:text-6xl">Everything your server needs.<br/><span className="text-zinc-600">Nothing it doesn’t.</span></h2><p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-zinc-500">A focused toolkit for safer, more organized and more active communities.</p></div>
           <Feature
             eyebrow="Raid protection"
             title="Raids and rogue staff, shut down in seconds."

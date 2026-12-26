@@ -28,12 +28,14 @@ function chooseEnglishVoice(voices: SpeechSynthesisVoice[]) {
   const english = voices.filter((voice) => voice.lang.toLowerCase().startsWith("en"));
   const score = (voice: SpeechSynthesisVoice) => {
     const name = voice.name.toLowerCase();
-    let value = voice.lang.toLowerCase() === "en-us" ? 8 : 0;
-    if (/aria|jenny|ava|samantha|natural|neural/.test(name)) value += 12;
-    if (/microsoft/.test(name)) value += 8;
-    if (/google/.test(name)) value += 7;
-    if (/online|premium/.test(name)) value += 5;
-    if (/zira|david|mark|guy/.test(name)) value += 3;
+    let value = voice.lang.toLowerCase() === "en-us" ? 10 : 0;
+    // Prefer a warm, mature-sounding feminine voice when the device provides one.
+    if (/aria|jenny|ava|samantha|michelle|natasha|susan|female/.test(name)) value += 16;
+    if (/natural|neural|online|premium/.test(name)) value += 8;
+    if (/microsoft/.test(name)) value += 6;
+    if (/google/.test(name)) value += 5;
+    if (/zira/.test(name)) value += 4;
+    if (/david|mark|guy|male/.test(name)) value -= 10;
     if (/compact|espeak|default/.test(name)) value -= 8;
     return value;
   };

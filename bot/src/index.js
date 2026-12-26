@@ -1,0 +1,197 @@
+import {
+  Client,
+  Events,
+  GatewayIntentBits,
+  PermissionFlagsBits,
+} from "discord.js";
+import {
+  ensureGuild,
+  getGuildConfig,
+  initializeStore,
+  removeGuild,
+  updateGuildConfig,
+} from "./config-store.js";
+import { canManageServer } from "./commands.js";
+import { renderWelcomeMessage } from "./messages.js";
+
+const token = process.env.DISCORD_BOT_TOKEN;
+
+if (!token) {
+  console.error("Missing DISCORD_BOT_TOKEN. Add it to the bot host's environment variables.");
+  process.exit(1);
+}
+
+await initializeStore();
+
+const client = new Client({
+  intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMembers],
+});
+
+client.once(Events.ClientReady, (readyClient) => {
+  console.log(`Strangle is online as ${readyClient.user.tag}`);
+  console.log(`Connected to ${readyClient.guilds.cache.size} server(s).`);
+});
+
+client.on(Events.GuildCreate, async (guild) => {
+  try {
+    await ensureGuild(guild.id);
+    console.log(`Joined server: ${guild.name} (${guild.id})`);
+  } catch (error) {
+    console.error("Could not initialize joined server:", error);
+  }
+});
+
+client.on(Events.GuildDelete, async (guild) => {
+  try {
+    await removeGuild(guild.id);
+    console.log(`Left server: ${guild.id}; removed its saved configuration.`);
+  } catch (error) {
+    console.error("Could not remove departed server configuration:", error);
+  }
+});
+
+client.on(Events.GuildMemberAdd, async (member) => {
+  try {
+    const config = getGuildConfig(member.guild.id);
+    if (!config.welcomeEnabled || !config.welcomeChannelId) return;
+
+    const channel = await member.guild.channels.fetch(config.welcomeChannelId);
+    if (!channel?.isTextBased() || !channel.isSendable()) return;
+
+    const botMember = member.guild.members.me;
+    if (
+      botMember &&
+      !channel.permissionsFor(botMember)?.has(PermissionFlagsBits.SendMessages)
+    ) {
+      return;
+    }
+
+    await channel.send({
+      content: renderWelcomeMessage(config.welcomeMessage, member),
+      allowedMentions: {
+        parse: [],
+        users: [member.id],
+        roles: [],
+        repliedUser: false,
+      },
+    });
+  } catch (error) {
+    console.error(`Welcome message failed in server ${member.guild.id}:`, error);
+  }
+});
+
+client.on(Events.InteractionCreate, async (interaction) => {
+  if (!interaction.isChatInputCommand() || !interaction.inGuild()) return;
+
+  try {
+    if (interaction.commandName === "status") {
+      const config = getGuildConfig(interaction.guildId);
+      const welcomeStatus = config.welcomeEnabled
+        ? `Enabled in <#${config.welcomeChannelId}>`
+        : "Disabled";
+
+      await interaction.reply({
+        content: [
+          "**Strangle status**",
+          `• Server: **${interaction.guild.name}**`,
+          `• Setup: ${config.setupAt ? "Complete" : "Not completed — run /setup"}`,
+          `• Welcome messages: ${welcomeStatus}`,
+        ].join("\n"),
+        ephemeral: true,
+      });
+      return;
+    }
+
+    if (!canManageServer(interaction)) {
+      await interaction.reply({
+        content: "You need the **Manage Server** permission to change Strangle settings.",
+        ephemeral: true,
+      });
+      return;
+    }
+
+    if (interaction.commandName === "setup") {
+      const config = await ensureGuild(interaction.guildId);
+      if (!config.setupAt) {
+        await updateGuildConfig(interaction.guildId, {
+          setupAt: new Date().toISOString(),
+          setupBy: interaction.user.id,
+        });
+      }
+
+      await interaction.reply({
+        content: [
+          "**Strangle is set up.**",
+          "Your server now has its own saved configuration.",
+          "",
+          "• Use /status to view the current setup.",
+          "• Use /welcome to choose a welcome channel and message.",
+          "• Use /welcome-disable to turn welcome messages off.",
+        ].join("\n"),
+        ephemeral: true,
+      });
+      return;
+    }
+
+    if (interaction.commandName === "welcome") {
+      const config = getGuildConfig(interaction.guildId);
+      if (!config.setupAt) {
+        await interaction.reply({
+          content: "Run **/setup** first so Strangle can initialize this server.",
+          ephemeral: true,
+        });
+        return;
+      }
+
+      const channel = interaction.options.getChannel("channel", true);
+      const message = interaction.options.getString("message", true);
+
+      await updateGuildConfig(interaction.guildId, {
+        welcomeEnabled: true,
+        welcomeChannelId: channel.id,
+        welcomeMessage: message,
+      });
+
+      await interaction.reply({
+        content: `Welcome messages are now enabled in ${channel}. Preview: ${message.replaceAll("{user}", interaction.user.toString()).replaceAll("{server}", interaction.guild.name)}`,
+        ephemeral: true,
+        allowedMentions: { parse: [], users: [interaction.user.id] },
+      });
+      return;
+    }
+
+    if (interaction.commandName === "welcome-disable") {
+      await updateGuildConfig(interaction.guildId, {
+        welcomeEnabled: false,
+      });
+
+      await interaction.reply({
+        content: "Welcome messages are now disabled for this server.",
+        ephemeral: true,
+      });
+    }
+  } catch (error) {
+    console.error("Slash command failed:", error);
+
+    const response = {
+      content: "Something went wrong while handling that command. Please try again.",
+      ephemeral: true,
+    };
+
+    if (interaction.replied || interaction.deferred) {
+      await interaction.followUp(response).catch(() => {});
+    } else {
+      await interaction.reply(response).catch(() => {});
+    }
+  }
+});
+
+client.on(Events.Error, (error) => {
+  console.error("Discord client error:", error);
+});
+
+process.on("unhandledRejection", (error) => {
+  console.error("Unhandled promise rejection:", error);
+});
+
+await client.login(token);

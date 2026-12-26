@@ -15,6 +15,8 @@ type DiscordUser = {
   system?: boolean;
 };
 
+const lookupBuckets = new Map<string, { count: number; resetAt: number }>();
+
 function assetUrl(userId: string, hash: string | null | undefined, kind: "avatars" | "banners") {
   if (!hash) return null;
   const extension = hash.startsWith("a_") ? "gif" : "png";
@@ -26,8 +28,32 @@ export const Route = createFileRoute("/api/discord/user-lookup")({
     handlers: {
       POST: async ({ request }) => {
         const headers = new Headers({ "Cache-Control": "no-store" });
+        const origin = request.headers.get("origin");
+        if (origin && origin !== new URL(request.url).origin) {
+          return Response.json({ error: "This request is not allowed." }, { status: 403, headers });
+        }
         const session = await readSession(request);
         if (!session) return Response.json({ error: "Sign in with Discord to use User Lookup." }, { status: 401, headers });
+
+        const now = Date.now();
+        const bucket = lookupBuckets.get(session.user.id);
+        if (!bucket || now >= bucket.resetAt) {
+          lookupBuckets.set(session.user.id, { count: 1, resetAt: now + 60_000 });
+        } else if (bucket.count >= 20) {
+          return Response.json({ error: "You've reached the lookup limit. Wait a minute and try again." }, { status: 429, headers });
+        } else {
+          bucket.count += 1;
+        }
+        if (lookupBuckets.size > 2000) {
+          for (const [key, value] of lookupBuckets) {
+            if (now >= value.resetAt) lookupBuckets.delete(key);
+          }
+        }
+
+        const contentLength = Number(request.headers.get("content-length") ?? 0);
+        if (contentLength > 1024) {
+          return Response.json({ error: "Request is too large." }, { status: 413, headers });
+        }
 
         const botToken = process.env.DISCORD_BOT_TOKEN;
         if (!botToken) return Response.json({ error: "User Lookup is not configured yet. Add DISCORD_BOT_TOKEN to the website's server secrets." }, { status: 503, headers });

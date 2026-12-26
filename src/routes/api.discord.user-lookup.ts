@@ -1,0 +1,76 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { DISCORD_API, readSession } from "../lib/discord-auth.server";
+
+type DiscordUser = {
+  id: string;
+  username: string;
+  global_name?: string | null;
+  discriminator?: string;
+  avatar?: string | null;
+  banner?: string | null;
+  accent_color?: number | null;
+  banner_color?: string | null;
+  public_flags?: number;
+  bot?: boolean;
+  system?: boolean;
+};
+
+function assetUrl(userId: string, hash: string | null | undefined, kind: "avatars" | "banners") {
+  if (!hash) return null;
+  const extension = hash.startsWith("a_") ? "gif" : "png";
+  return `https://cdn.discordapp.com/${kind}/${userId}/${hash}.${extension}?size=1024`;
+}
+
+export const Route = createFileRoute("/api/discord/user-lookup")({
+  server: {
+    handlers: {
+      POST: async ({ request }) => {
+        const headers = new Headers({ "Cache-Control": "no-store" });
+        const session = await readSession(request);
+        if (!session) return Response.json({ error: "Sign in with Discord to use User Lookup." }, { status: 401, headers });
+
+        const botToken = process.env.DISCORD_BOT_TOKEN;
+        if (!botToken) return Response.json({ error: "User Lookup is not configured yet. Add DISCORD_BOT_TOKEN to the website's server secrets." }, { status: 503, headers });
+
+        let body: { userId?: unknown };
+        try { body = await request.json() as { userId?: unknown }; }
+        catch { return Response.json({ error: "Enter a valid Discord user ID." }, { status: 400, headers }); }
+
+        const userId = typeof body.userId === "string" ? body.userId.trim() : "";
+        if (!/^\d{17,20}$/.test(userId)) {
+          return Response.json({ error: "That doesn't look like a valid Discord user ID. Paste the numeric ID." }, { status: 400, headers });
+        }
+
+        try {
+          const response = await fetch(`${DISCORD_API}/users/${userId}`, {
+            headers: { Authorization: `Bot ${botToken}` },
+            signal: AbortSignal.timeout(10000),
+          });
+          if (response.status === 404) return Response.json({ error: "No Discord user was found for that ID." }, { status: 404, headers });
+          if (response.status === 401 || response.status === 403) return Response.json({ error: "Discord rejected the bot credentials. Check the server-side DISCORD_BOT_TOKEN." }, { status: 502, headers });
+          if (!response.ok) return Response.json({ error: "Discord couldn't complete the lookup. Try again in a moment." }, { status: 502, headers });
+
+          const user = await response.json() as DiscordUser;
+          return Response.json({
+            user: {
+              id: user.id,
+              username: user.username,
+              displayName: user.global_name ?? user.username,
+              discriminator: user.discriminator && user.discriminator !== "0" ? user.discriminator : null,
+              avatarUrl: assetUrl(user.id, user.avatar, "avatars"),
+              bannerUrl: assetUrl(user.id, user.banner, "banners"),
+              accentColor: user.accent_color ?? null,
+              bannerColor: user.banner_color ?? null,
+              publicFlags: user.public_flags ?? 0,
+              isBot: user.bot ?? false,
+              isSystem: user.system ?? false,
+            },
+          }, { headers });
+        } catch (error) {
+          console.error("Discord user lookup failed:", error);
+          return Response.json({ error: "Couldn't reach Discord right now. Try again." }, { status: 502, headers });
+        }
+      },
+    },
+  },
+});

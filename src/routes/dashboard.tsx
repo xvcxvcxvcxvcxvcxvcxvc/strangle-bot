@@ -106,12 +106,12 @@ function Dashboard() {
         </section>
       ) : !data?.authenticated ? (
         <section className="relative z-10 flex min-h-[calc(100vh-78px)] items-center justify-center px-5 py-16">
-          <div className="absolute left-1/2 top-1/2 -z-10 h-[560px] w-[560px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-red-500/[0.055] blur-[120px]"/>
+          <div className="absolute left-1/2 top-1/2 -z-10 h-[560px] w-[560px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/[0.035] blur-[120px]"/>
           <div className="w-full max-w-[510px] text-center">
             <div className="mx-auto mb-8 grid size-[92px] place-items-center rounded-[28px] border border-white/10 bg-gradient-to-br from-white/[0.11] to-white/[0.025] shadow-[0_25px_100px_rgba(0,0,0,.5)]">
               <img src={BOT_AVATAR_URL} alt="Strangle" className="size-[62px] rounded-[19px] object-cover"/>
             </div>
-            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-red-400/15 bg-red-400/[0.06] px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-red-200/80"><ShieldCheck size={12}/> Authorized access only</div>
+            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-300"><ShieldCheck size={12}/> Authorized access only</div>
             <h1 className="text-[clamp(2.8rem,8vw,4.7rem)] font-black leading-[.98] tracking-[-.075em]">Your server.<br/><span className="text-zinc-600">Your rules.</span></h1>
             <p className="mx-auto mt-6 max-w-[390px] text-[14px] leading-7 text-zinc-500">Connect Discord to manage your Strangle servers. Only servers where you have Administrator access will appear here.</p>
             {data?.error === "not-configured" ? (
@@ -121,7 +121,7 @@ function Dashboard() {
                 <DiscordIcon className="size-[19px]"/> Continue with Discord <ArrowUpRight size={16} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"/>
               </a>
             )}
-            {data?.error && data.error !== "not-configured" && <p className="mt-5 text-xs text-rose-300">{data.error === "oauth" ? "Discord sign-in didn't complete. Please try again." : data.error}</p>}
+            {data?.error && data.error !== "not-configured" && <p className="mt-5 text-xs text-zinc-400">{data.error === "oauth" ? "Discord sign-in didn't complete. Please try again." : data.error}</p>}
             <div className="mt-10 flex items-center justify-center gap-2 text-[10px] text-zinc-700"><Shield size={12}/> OAuth2 authentication <span className="text-zinc-800">/</span> No Discord password access</div>
           </div>
         </section>
@@ -130,7 +130,7 @@ function Dashboard() {
           <aside className={`fixed inset-y-[78px] left-0 z-20 w-[270px] border-r border-white/[0.06] bg-[#0a0a0b] p-5 transition-transform lg:sticky lg:top-[78px] lg:block lg:h-[calc(100vh-78px)] lg:w-auto lg:translate-x-0 ${mobileMenu ? "translate-x-0" : "-translate-x-full"}`}>
             <div className="mb-8 flex items-center justify-between px-2"><span className="text-[9px] font-bold uppercase tracking-[0.24em] text-zinc-700">Workspace</span><button className="text-zinc-600 lg:hidden" onClick={()=>setMobileMenu(false)}><X size={17}/></button></div>
             <div className="space-y-1">
-              <a href="#servers" className="flex items-center gap-3 rounded-xl border border-white/[0.07] bg-white/[0.055] px-3.5 py-3 text-[12px] font-semibold text-white"><LayoutDashboard size={15} className="text-zinc-300"/> Overview <span className="ml-auto size-1.5 rounded-full bg-red-400"/></a>
+              <a href="#servers" className="flex items-center gap-3 rounded-xl border border-white/[0.07] bg-white/[0.055] px-3.5 py-3 text-[12px] font-semibold text-white"><LayoutDashboard size={15} className="text-zinc-300"/> Overview <span className="ml-auto size-1.5 rounded-full bg-zinc-400"/></a>
               <a href="#servers" className="flex items-center gap-3 rounded-xl px-3.5 py-3 text-[12px] font-medium text-zinc-500 transition hover:bg-white/[0.035] hover:text-zinc-200"><Server size={15}/> My servers</a>
             </div>
             <div className="mb-3 mt-10 px-2 text-[9px] font-bold uppercase tracking-[0.24em] text-zinc-700">Account</div>
@@ -152,7 +152,7 @@ function Dashboard() {
 
             <div className="mb-9 flex flex-col justify-between gap-7 xl:flex-row xl:items-end">
               <div>
-                <p className="mb-3 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.24em] text-red-300/70"><span className="size-1.5 rounded-full bg-red-400"/> Strangle dashboard</p>
+                <p className="mb-3 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.24em] text-zinc-400"><span className="size-1.5 rounded-full bg-zinc-400"/> Strangle dashboard</p>
                 <h1 className="text-[clamp(2.7rem,5vw,4.3rem)] font-black leading-[.98] tracking-[-.075em]">Good to see you<span className="text-zinc-600">.</span></h1>
                 <p className="mt-4 text-[13px] leading-6 text-zinc-500">Pick a server to get started. Your access is verified through Discord.</p>
               </div>
@@ -186,7 +186,7 @@ function Dashboard() {
                 {guilds.map((guild,index)=>{
                   const icon=guildIcon(guild);
                   return <article key={guild.id} style={{animationDelay:`${Math.min(index,8)*45}ms`}} className="dashboard-server group relative overflow-hidden rounded-[22px] border border-white/[0.075] bg-gradient-to-br from-[#171719] via-[#111113] to-[#0d0d0e] p-4.5 transition duration-300 hover:-translate-y-1 hover:border-white/20 hover:shadow-[0_24px_70px_rgba(0,0,0,.4)] sm:p-5">
-                    <div className="absolute right-0 top-0 h-28 w-28 rounded-full bg-white/[0.025] blur-2xl transition group-hover:bg-red-400/[0.08]"/>
+                    <div className="absolute right-0 top-0 h-28 w-28 rounded-full bg-white/[0.025] blur-2xl transition group-hover:bg-zinc-400/[0.08]"/>
                     <div className="relative flex items-start gap-3.5">
                       {icon?<img src={icon} alt="" className="size-[54px] rounded-[17px] bg-white/[0.04] object-cover ring-1 ring-white/10"/>:<div className="grid size-[54px] place-items-center rounded-[17px] bg-white/[0.055] text-lg font-bold text-zinc-400 ring-1 ring-white/[0.07]">{guild.name.slice(0,1).toUpperCase()}</div>}
                       <div className="min-w-0 flex-1 pt-1"><h3 className="truncate text-[13px] font-bold text-zinc-100">{guild.name}</h3><p className="mt-1.5 text-[9px] font-medium uppercase tracking-[0.15em] text-zinc-600">Discord server</p></div>

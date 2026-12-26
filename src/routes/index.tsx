@@ -162,9 +162,9 @@ function Index() {
             ))}
           </nav>
           <InviteButton className="h-10 px-4 text-xs sm:h-11 sm:px-5 sm:text-sm" />
-          <nav aria-label="Mobile navigation" className="order-3 flex w-full items-center justify-center gap-7 border-t border-white/[0.07] pt-3 text-xs font-medium text-zinc-400 md:hidden">
+          <nav aria-label="Mobile navigation" className="order-3 flex w-full items-center justify-start gap-5 overflow-x-auto border-t border-white/[0.07] pt-3 text-xs font-medium text-zinc-400 md:hidden">
             {NAV.map((n) => (
-              <a key={n.href} href={n.href} className="transition-colors hover:text-white">
+              <a key={n.href} href={n.href} className="shrink-0 whitespace-nowrap transition-colors hover:text-white">
                 {n.label}
               </a>
             ))}

@@ -118,13 +118,13 @@ function Feature({
   children: ReactNode;
 }) {
   return (
-    <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-20">
+    <div className="group grid items-center gap-10 rounded-[2rem] border border-white/[0.07] bg-gradient-to-br from-white/[0.035] to-transparent p-6 sm:p-10 lg:grid-cols-2 lg:gap-16 lg:p-12">
       <div className={cn(flip && "lg:order-2")}>
-        <p className="text-sm font-semibold uppercase tracking-widest text-brand">{eyebrow}</p>
-        <h2 className="mt-3 text-3xl font-semibold tracking-tight text-balance sm:text-5xl">
+        <p className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.24em] text-red-400"><span className="h-px w-7 bg-red-500" />{eyebrow}</p>
+        <h2 className="mt-4 text-3xl font-bold leading-tight tracking-[-0.04em] text-balance text-white sm:text-5xl">
           {title}
         </h2>
-        <p className="mt-4 max-w-md text-lg text-muted-foreground">{text}</p>
+        <p className="mt-5 max-w-md text-base leading-8 text-zinc-400 sm:text-lg">{text}</p>
       </div>
       <div className={cn(flip && "lg:order-1")}>{children}</div>
     </div>
@@ -204,7 +204,7 @@ function Index() {
           </div>
         </section>
 
-        <section id="features" className="mx-auto max-w-6xl scroll-mt-10 space-y-28 px-5 py-24 sm:space-y-36">
+        <section id="features" className="mx-auto max-w-7xl scroll-mt-10 space-y-8 px-6 py-28 sm:space-y-10">
           <Feature
             eyebrow="Raid protection"
             title="Raids and rogue staff, shut down in seconds."
@@ -281,37 +281,41 @@ function Index() {
           </Feature>
         </section>
 
-        <section className="mx-auto max-w-6xl px-5 py-12">
-          <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">And the rest of the job.</h2>
-          <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <section className="mx-auto max-w-7xl border-t border-white/[0.06] px-6 py-28">
+          <p className="text-xs font-bold uppercase tracking-[0.24em] text-red-400">BUILT FOR YOUR COMMUNITY</p>
+          <h2 className="mt-4 max-w-2xl text-4xl font-bold tracking-[-0.045em] text-white sm:text-5xl">Everything else, already covered.</h2>
+          <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {EXTRAS.map(({ icon: Icon, title, text }) => (
-              <li key={title} className="rounded-2xl border bg-surface p-6">
+              <li key={title} className="group rounded-2xl border border-white/[0.07] bg-white/[0.025] p-6 transition-all duration-300 hover:-translate-y-1 hover:border-red-500/25 hover:bg-white/[0.045]">
                 <Icon aria-hidden="true" className="size-6 text-brand" />
-                <h3 className="mt-4 font-semibold">{title}</h3>
+                <h3 className="mt-5 font-semibold text-white">{title}</h3>
                 <p className="mt-1.5 text-sm text-muted-foreground">{text}</p>
               </li>
             ))}
           </ul>
         </section>
 
-        <section id="commands" className="mx-auto max-w-6xl scroll-mt-10 px-5 py-24">
-          <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Commands</h2>
-          <p className="mt-3 max-w-xl text-lg text-muted-foreground">
+        <section id="commands" className="scroll-mt-10 border-y border-white/[0.06] bg-[#050505] px-6 py-28">
+          <div className="mx-auto max-w-7xl">
+          <p className="text-xs font-bold uppercase tracking-[0.24em] text-red-400">SIMPLE TO USE</p>
+          <h2 className="mt-4 text-4xl font-bold tracking-[-0.045em] text-white sm:text-5xl">One slash away.</h2>
+          <p className="mt-4 max-w-xl text-lg leading-8 text-zinc-400">
             Type <span className="font-mono text-foreground">/</span> in any channel to see them all.
             Here are a few to start with.
           </p>
-          <ul className="mt-8 flex flex-wrap gap-2.5">
+          <ul className="mt-10 flex flex-wrap gap-3">
             {COMMANDS.map((c) => (
-              <li key={c} className="rounded-full border bg-surface px-4 py-2 font-mono text-sm">
+              <li key={c} className="rounded-xl border border-white/[0.08] bg-white/[0.035] px-4 py-2.5 font-mono text-sm text-zinc-300 transition-all hover:border-red-500/30 hover:bg-red-500/[0.06] hover:text-white">
                 {c}
               </li>
             ))}
           </ul>
         </section>
 
-        <section id="faq" className="mx-auto max-w-3xl scroll-mt-10 px-5 py-12">
-          <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Questions</h2>
-          <Accordion type="single" collapsible className="mt-6">
+        <section id="faq" className="mx-auto max-w-3xl scroll-mt-10 px-6 py-28">
+          <p className="text-center text-xs font-bold uppercase tracking-[0.24em] text-red-400">GOOD TO KNOW</p>
+          <h2 className="mt-4 text-center text-4xl font-bold tracking-[-0.045em] text-white sm:text-5xl">Questions, answered.</h2>
+          <Accordion type="single" collapsible className="mt-10 rounded-2xl border border-white/[0.07] bg-white/[0.02] px-6">
             {FAQ.map((f) => (
               <AccordionItem key={f.q} value={f.q}>
                 <AccordionTrigger className="text-left text-lg">{f.q}</AccordionTrigger>
@@ -321,22 +325,22 @@ function Index() {
           </Accordion>
         </section>
 
-        <section className="mx-auto max-w-6xl px-5 py-24">
-          <div className="relative isolate overflow-hidden rounded-3xl border bg-surface px-6 py-20 text-center">
+        <section className="mx-auto max-w-7xl px-6 py-28">
+          <div className="relative isolate overflow-hidden rounded-[2rem] border border-red-500/20 bg-[#080808] px-6 py-24 text-center shadow-[0_30px_100px_rgba(0,0,0,0.55)]">
             <div
               aria-hidden="true"
-              className="absolute inset-x-0 -bottom-40 -z-10 mx-auto size-96 rounded-full bg-brand/30 blur-3xl"
+              className="absolute inset-x-0 -bottom-40 -z-10 mx-auto size-[34rem] rounded-full bg-red-600/20 blur-[110px]"
             />
-            <h2 className="mx-auto max-w-2xl text-4xl font-semibold tracking-tight text-balance sm:text-6xl">
+            <h2 className="mx-auto max-w-3xl text-4xl font-black tracking-[-0.055em] text-balance text-white sm:text-6xl">
               Get a grip on your server.
             </h2>
-            <p className="mt-4 text-lg text-muted-foreground">Free, and set up in about a minute.</p>
+            <p className="mt-5 text-lg text-zinc-400">Free to add. Ready in minutes. Built to keep your server running smoothly.</p>
             <InviteButton size="lg" className="mt-9" />
           </div>
         </section>
       </main>
 
-      <footer className="border-t">
+      <footer className="border-t border-white/[0.07] bg-black">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-8 text-sm text-muted-foreground">
           <span className="flex items-center gap-2 font-semibold text-foreground">
             <LogoMark className="size-6" />

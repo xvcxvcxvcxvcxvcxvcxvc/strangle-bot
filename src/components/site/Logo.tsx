@@ -1,17 +1,13 @@
+import { BOT_AVATAR_URL } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 export function LogoMark({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 32 32" aria-hidden="true" className={cn("size-8", className)}>
-      <rect width="32" height="32" rx="9" className="fill-brand" />
-      <path
-        d="M22 11.5c-1.6-3.4-12-3.6-12 2s12 2.6 12 8.2-10.2 5.6-12 2"
-        fill="none"
-        strokeWidth="3.2"
-        strokeLinecap="round"
-        className="stroke-foreground"
-      />
-    </svg>
+    <img
+      src={BOT_AVATAR_URL}
+      alt="Strangle bot"
+      className={cn("size-8 rounded-xl object-cover ring-1 ring-white/15 shadow-lg shadow-brand/20", className)}
+    />
   );
 }
 

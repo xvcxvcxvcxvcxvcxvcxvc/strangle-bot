@@ -4,7 +4,7 @@ import { ArrowUpRight, Check, ChevronRight, CircleHelp, LogOut, Plus, Search, Sh
 import { BOT_AVATAR_URL, BOT_NAME } from "@/lib/site";
 import { DiscordIcon } from "@/components/site/Logo";
 
-type Guild = { id: string; name: string; icon: string | null; botInstalled: boolean | null };
+type Guild = { id: string; name: string; icon: string | null; botInstalled: boolean | null; inviteUrl: string };
 type DashboardData = {
   authenticated: boolean;
   user?: { id: string; username: string; global_name?: string | null; avatar?: string | null };
@@ -137,7 +137,6 @@ function Dashboard() {
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {guilds.map((guild) => {
                   const icon = guildIcon(guild);
-                  const inviteUrl = `https://discord.com/oauth2/authorize?client_id=${encodeURIComponent((window as Window & { STRANGLE_CLIENT_ID?: string }).STRANGLE_CLIENT_ID || "")}&permissions=8&scope=bot%20applications.commands&guild_id=${guild.id}&disable_guild_select=true`;
                   return (
                     <article key={guild.id} className="group relative overflow-hidden rounded-3xl border border-white/[0.085] bg-gradient-to-br from-white/[0.055] to-white/[0.015] p-5 transition duration-300 hover:-translate-y-1 hover:border-white/20 hover:shadow-[0_24px_80px_rgba(255,255,255,0.045)]">
                       <div className="flex items-start justify-between gap-3">
@@ -156,7 +155,7 @@ function Dashboard() {
                           <span className="flex items-center gap-2 text-xs text-zinc-500"><CircleHelp size={13}/> Bot status unavailable</span>
                         )}
                         {guild.botInstalled === false ? (
-                          <a href={inviteUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-xs font-bold text-black transition hover:bg-zinc-200">Add bot <ArrowUpRight size={14}/></a>
+                          <a href={guild.inviteUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-xs font-bold text-black transition hover:bg-zinc-200">Add bot <ArrowUpRight size={14}/></a>
                         ) : (
                           <button disabled className="inline-flex cursor-not-allowed items-center gap-2 rounded-xl border border-white/10 px-4 py-2.5 text-xs font-semibold text-zinc-600" title="Connect the live bot control service to enable server settings">Controls pending <ChevronRight size={14}/></button>
                         )}

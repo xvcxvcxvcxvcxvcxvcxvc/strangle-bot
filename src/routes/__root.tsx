@@ -84,7 +84,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Strangle — the Discord bot that runs your server" },
       { name: "description", content: "Strangle is a free Discord bot for moderation, raid protection, music and a server economy." },
-      { name: "author", content: "Lovable" },
+      { name: "author", content: "Strangle" },
       { property: "og:title", content: "Strangle — the Discord bot that runs your server" },
       { property: "og:description", content: "Strangle is a free Discord bot for moderation, raid protection, music and a server economy." },
       { property: "og:type", content: "website" },

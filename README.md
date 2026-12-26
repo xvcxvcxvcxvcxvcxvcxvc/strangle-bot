@@ -1,18 +1,17 @@
 # Strangle Bot
 
-https://cry.best/
+The official website for the Strangle Discord bot.
+
+**Live app:** https://strangle-bot.lovable.app
 
 This project was built with [Lovable](https://lovable.dev).
-
-**Live app**: https://strangle-bot.lovable.app
 
 ## Build with Lovable
 
 Continue developing this project in the [Lovable editor](https://lovable.dev/projects/56e4c703-d8eb-43ac-a665-7ddf84571028).
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+- **Stay in sync:** changes made in Lovable are committed to this repository.
+- **Full ownership:** changes pushed to the connected branch sync back into Lovable.
 
 ## Development
 

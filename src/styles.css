@@ -86,20 +86,20 @@
   color-scheme: dark;
   --radius: 0.875rem;
   /* Near-black with a faint red cast; pale rose for buttons, crimson as the brand accent. */
-  --background: oklch(0.125 0.008 15);
+  --background: oklch(0 0 0);
   --foreground: oklch(0.97 0.006 15);
-  --surface: oklch(0.165 0.01 15);
-  --card: oklch(0.185 0.012 15);
+  --surface: oklch(0.055 0 0);
+  --card: oklch(0.075 0 0);
   --card-foreground: oklch(0.97 0.006 15);
   --popover: var(--card);
   --popover-foreground: var(--card-foreground);
   --primary: oklch(0.9 0.05 12);
   --primary-foreground: oklch(0.2 0.04 15);
-  --secondary: oklch(0.22 0.014 15);
+  --secondary: oklch(0.12 0 0);
   --secondary-foreground: oklch(0.97 0.006 15);
-  --muted: oklch(0.22 0.012 15);
+  --muted: oklch(0.12 0 0);
   --muted-foreground: oklch(0.7 0.02 15);
-  --accent: oklch(0.26 0.03 15);
+  --accent: oklch(0.16 0.015 20);
   --accent-foreground: oklch(0.97 0.006 15);
   --brand: oklch(0.66 0.21 20);
   --success: oklch(0.76 0.16 155);
@@ -109,8 +109,8 @@
   --border: oklch(1 0 0 / 9%);
   --input: oklch(1 0 0 / 14%);
   --ring: oklch(0.66 0.21 20);
-  --chat: oklch(0.21 0.008 270);
-  --chat-embed: oklch(0.175 0.008 270);
+  --chat: oklch(0.07 0 0);
+  --chat-embed: oklch(0.045 0 0);
   --shadow-glow: 0 0 0 1px color-mix(in oklab, var(--primary) 40%, transparent),
     0 12px 40px -8px color-mix(in oklab, var(--brand) 55%, transparent);
   --chart-1: oklch(0.66 0.21 20);

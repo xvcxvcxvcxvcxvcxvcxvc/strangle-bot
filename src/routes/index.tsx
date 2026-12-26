@@ -149,14 +149,14 @@ function Index() {
   return (
     <div className="min-h-screen">
       <header className="fixed inset-x-0 top-0 z-30 border-b border-white/[0.07] bg-black/85 backdrop-blur-2xl">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-3 px-5 py-3 sm:px-6 sm:py-4">
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-x-4 gap-y-3 px-5 py-3.5 sm:px-8 sm:py-4">
           <a href="#top" aria-label={`${BOT_NAME} home`} className="flex items-center gap-3 text-xl font-bold tracking-tight">
             <LogoMark />
             {BOT_NAME.toLowerCase()}
           </a>
-          <nav aria-label="Main navigation" className="hidden items-center gap-8 text-sm font-medium text-zinc-400 md:flex">
+          <nav aria-label="Main navigation" className="hidden items-center gap-1 rounded-full border border-white/[0.07] bg-white/[0.025] p-1.5 text-[12px] font-semibold text-zinc-500 md:flex">
             {NAV.map((n) => (
-              <a key={n.href} href={n.href} target={n.href.startsWith("http") ? "_blank" : undefined} rel={n.href.startsWith("http") ? "noreferrer" : undefined} className="transition-colors hover:text-white">
+              <a key={n.href} href={n.href} target={n.href.startsWith("http") ? "_blank" : undefined} rel={n.href.startsWith("http") ? "noreferrer" : undefined} className="rounded-full px-4 py-2 transition-all hover:bg-white/[0.06] hover:text-white">
                 {n.label}
               </a>
             ))}
@@ -173,10 +173,10 @@ function Index() {
       </header>
 
       <main id="top">
-        <section className="relative isolate overflow-hidden border-b border-white/[0.06] bg-black">
+        <section className="homepage-hero relative isolate overflow-hidden border-b border-white/[0.06] bg-black">
           <WaveField />
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_50%_0%,rgba(255,255,255,0.10),transparent_52%)]" />
-          <div className="relative mx-auto grid min-h-[48rem] max-w-7xl items-center gap-16 px-6 pb-24 pt-36 lg:grid-cols-[1.05fr_0.95fr] lg:pt-40">
+          <div className="relative mx-auto grid min-h-[52rem] max-w-[1440px] items-center gap-14 px-6 pb-24 pt-36 sm:px-8 lg:grid-cols-[1.04fr_0.96fr] lg:gap-20 lg:pt-40">
             <div className="relative z-10" data-reveal="left">
             <div className="hero-badge mb-8 inline-flex w-fit items-center gap-3 rounded-full border border-white/20 bg-white/[0.07] px-4 py-2.5 shadow-[0_0_40px_rgba(255,255,255,0.08)] backdrop-blur">
               <span className="relative">
@@ -192,11 +192,11 @@ function Index() {
                 <span className="block text-xs text-zinc-400">DISCORD BOT · SERVER TOOLKIT</span>
               </span>
             </div>
-            <h1 data-reveal="up" className="hero-title max-w-3xl text-5xl font-black leading-[0.98] tracking-[-0.065em] text-balance text-white sm:text-7xl lg:text-[5.6rem]">
+            <h1 data-reveal="up" className="hero-title max-w-3xl text-5xl font-black leading-[0.94] tracking-[-0.078em] text-balance text-white sm:text-7xl lg:text-[6.25rem]">
               Your server.
               <span className="block bg-gradient-to-r from-white via-zinc-200 to-zinc-500 bg-clip-text text-transparent">One command away.</span>
             </h1>
-            <p data-reveal="up" className="hero-copy mt-7 max-w-xl text-lg leading-8 text-zinc-400 sm:text-xl">
+            <p data-reveal="up" className="hero-copy mt-7 max-w-[540px] text-[15px] leading-8 text-zinc-400 sm:text-[17px]">
               The tools your community needs, without the clutter. Lock down raids, keep moderation accountable, play music and build an economy — all from Discord.
             </p>
             <div data-reveal="up" className="hero-actions mt-10 flex flex-wrap items-center gap-3">
@@ -221,7 +221,8 @@ function Index() {
           </div>
         </section>
 
-        <section id="features" data-reveal="up" className="mx-auto max-w-7xl scroll-mt-10 space-y-8 px-6 py-28 sm:space-y-10">
+        <section id="features" data-reveal="up" className="mx-auto max-w-[1440px] scroll-mt-10 space-y-8 px-6 py-28 sm:space-y-10 sm:px-8 sm:py-32">
+          <div className="mx-auto mb-14 max-w-3xl text-center"><p className="inline-flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[0.28em] text-red-300/75"><span className="h-px w-6 bg-red-400/70"/> What Strangle brings <span className="h-px w-6 bg-red-400/70"/></p><h2 className="mt-5 text-4xl font-black leading-[1.02] tracking-[-0.065em] text-white sm:text-6xl">Everything your server needs.<br/><span className="text-zinc-600">Nothing it doesn’t.</span></h2><p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-zinc-500">A focused toolkit for safer, more organized and more active communities.</p></div>
           <Feature
             eyebrow="Raid protection"
             title="Raids and rogue staff, shut down in seconds."
@@ -298,7 +299,7 @@ function Index() {
           </Feature>
         </section>
 
-        <section data-reveal="up" className="mx-auto max-w-7xl border-t border-white/[0.06] px-6 py-28">
+        <section data-reveal="up" className="mx-auto max-w-[1440px] border-t border-white/[0.06] px-6 py-28 sm:px-8 sm:py-32">
           <p className="text-xs font-bold uppercase tracking-[0.24em] text-white">BUILT FOR YOUR COMMUNITY</p>
           <h2 className="mt-4 max-w-2xl text-4xl font-bold tracking-[-0.045em] text-white sm:text-5xl">Everything else, already covered.</h2>
           <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -312,7 +313,7 @@ function Index() {
           </ul>
         </section>
 
-        <section id="faq" data-reveal="up" className="mx-auto max-w-3xl scroll-mt-10 px-6 py-28">
+        <section id="faq" data-reveal="up" className="mx-auto max-w-3xl scroll-mt-10 px-6 py-32">
           <p className="text-center text-xs font-bold uppercase tracking-[0.24em] text-white">GOOD TO KNOW</p>
           <h2 className="mt-4 text-center text-4xl font-bold tracking-[-0.045em] text-white sm:text-5xl">Questions, answered.</h2>
           <Accordion type="single" collapsible className="mt-10 rounded-2xl border border-white/[0.07] bg-white/[0.02] px-6">
@@ -325,8 +326,8 @@ function Index() {
           </Accordion>
         </section>
 
-        <section data-reveal="up" className="mx-auto max-w-7xl px-6 py-28">
-          <div className="cta-panel relative isolate overflow-hidden rounded-[2rem] border border-white/20 bg-[#080808] px-6 py-24 text-center shadow-[0_30px_100px_rgba(0,0,0,0.55)]">
+        <section data-reveal="up" className="mx-auto max-w-[1440px] px-6 py-32 sm:px-8">
+          <div className="cta-panel relative isolate overflow-hidden rounded-[2.5rem] border border-white/[0.12] bg-[#0b0b0c] px-6 py-28 text-center shadow-[0_30px_100px_rgba(0,0,0,0.55)] sm:px-12">
             <div
               aria-hidden="true"
               className="absolute inset-x-0 -bottom-40 -z-10 mx-auto size-[34rem] rounded-full bg-white/10 blur-[110px]"
@@ -340,7 +341,7 @@ function Index() {
         </section>
       </main>
 
-      <footer className="border-t border-white/[0.07] bg-black">
+      <footer className="border-t border-white/[0.07] bg-[#070708]">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-8 text-sm text-muted-foreground">
           <span className="flex items-center gap-2 font-semibold text-foreground">
             <LogoMark className="size-6" />

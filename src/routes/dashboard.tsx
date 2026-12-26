@@ -9,6 +9,8 @@ import { BOT_AVATAR_URL, BOT_NAME } from "@/lib/site";
 import { DiscordIcon } from "@/components/site/Logo";
 
 type Guild = { id: string; name: string; icon: string | null; botInstalled: boolean | null; inviteUrl: string };
+type SlashOption = { name: string; description: string; type: number; required?: boolean; options?: SlashOption[]; choices?: { name: string; value: string | number }[]; min_value?: number; max_value?: number; min_length?: number; max_length?: number };
+type SlashCommand = { id: string; name: string; description: string; type: number; options: SlashOption[]; default_member_permissions: string | null; nsfw: boolean };
 type DashboardData = {
   authenticated: boolean;
   user?: { id: string; username: string; global_name?: string | null; avatar?: string | null };
@@ -41,6 +43,12 @@ function Dashboard() {
   const [lookupUser, setLookupUser] = useState<null | { id: string; username: string; displayName: string; discriminator: string | null; avatarUrl: string | null; bannerUrl: string | null; accentColor: number | null; bannerColor: string | null; publicFlags: number; isBot: boolean; isSystem: boolean; servers: { id: string; name: string; iconUrl: string | null; nickname: string | null; roleCount: number; joinedAt: string | null; pending: boolean }[]; serversChecked: number }>(null);
   const [lookupLoading, setLookupLoading] = useState(false);
   const [lookupError, setLookupError] = useState("");
+  const [activeGuild, setActiveGuild] = useState<Guild | null>(null);
+  const [commands, setCommands] = useState<SlashCommand[]>([]);
+  const [commandsLoading, setCommandsLoading] = useState(false);
+  const [commandsError, setCommandsError] = useState("");
+  const [commandQuery, setCommandQuery] = useState("");
+  const [selectedCommand, setSelectedCommand] = useState<SlashCommand | null>(null);
 
   async function lookupDiscordUser(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -62,6 +70,51 @@ function Dashboard() {
   }
 
   function copyValue(value: string) { void navigator.clipboard?.writeText(value); }
+
+  async function selectServer(guild: Guild) {
+    setActiveGuild(guild);
+    setCommands([]);
+    setSelectedCommand(null);
+    setCommandsError("");
+    setCommandsLoading(true);
+    window.setTimeout(() => document.getElementById("command-center")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+    try {
+      const response = await fetch(`/api/discord/commands?guildId=${encodeURIComponent(guild.id)}`, {
+        credentials: "same-origin", cache: "no-store",
+      });
+      const result = await response.json() as { commands?: SlashCommand[]; error?: string };
+      if (!response.ok) throw new Error(result.error || "Couldn't load registered commands.");
+      setCommands(result.commands ?? []);
+    } catch (error) {
+      setCommandsError(error instanceof Error ? error.message : "Couldn't load Strangle's commands.");
+    } finally {
+      setCommandsLoading(false);
+    }
+  }
+
+  const visibleCommands = useMemo(() => commands.filter((command) =>
+    command.name.toLowerCase().includes(commandQuery.toLowerCase()) ||
+    command.description.toLowerCase().includes(commandQuery.toLowerCase())
+  ), [commands, commandQuery]);
+
+  function optionTypeName(type: number) {
+    return ({ 1: "Subcommand", 2: "Group", 3: "Text", 4: "Integer", 5: "Boolean", 6: "User", 7: "Channel", 8: "Role", 9: "Mentionable", 10: "Number", 11: "Attachment" } as Record<number, string>)[type] ?? "Option";
+  }
+
+  function renderOptions(options: SlashOption[], depth = 0): React.ReactNode {
+    return options.map((option) => (
+      <div key={`${depth}-${option.name}`} className={depth ? "ml-4 border-l border-white/[0.08] pl-3" : ""}>
+        <div className="flex flex-wrap items-center gap-2 py-2">
+          <code className="text-[11px] font-semibold text-zinc-200">{option.name}</code>
+          <span className="rounded-md border border-white/[0.08] px-1.5 py-0.5 text-[8px] text-zinc-500">{optionTypeName(option.type)}</span>
+          {option.required && <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-400">Required</span>}
+        </div>
+        {option.description && <p className="pb-2 text-[10px] leading-5 text-zinc-600">{option.description}</p>}
+        {option.choices?.length ? <p className="pb-2 text-[9px] text-zinc-500">Choices: {option.choices.map((choice) => choice.name).join(", ")}</p> : null}
+        {option.options?.length ? renderOptions(option.options, depth + 1) : null}
+      </div>
+    ));
+  }
 
   async function load() {
     setLoading(true);
@@ -157,7 +210,7 @@ function Dashboard() {
             <div className="space-y-1">
               <a href="#servers" className="flex items-center gap-3 rounded-xl border border-white/[0.07] bg-white/[0.055] px-3.5 py-3 text-[12px] font-semibold text-white"><LayoutDashboard size={15} className="text-zinc-300"/> Overview <span className="ml-auto size-1.5 rounded-full bg-zinc-400"/></a>
               <a href="#servers" className="flex items-center gap-3 rounded-xl px-3.5 py-3 text-[12px] font-medium text-zinc-500 transition hover:bg-white/[0.035] hover:text-zinc-200"><Server size={15}/> My servers</a>
-              <a href="#user-lookup" onClick={()=>setMobileMenu(false)} className="flex items-center gap-3 rounded-xl px-3.5 py-3 text-[12px] font-medium text-zinc-500 transition hover:bg-white/[0.035] hover:text-zinc-200"><UserRound size={15}/> User lookup</a>
+              <a href="#user-lookup" onClick={()=>setMobileMenu(false)} className="flex items-center gap-3 rounded-xl px-3.5 py-3 text-[12px] font-medium text-zinc-500 transition hover:bg-white/[0.035] hover:text-zinc-200"><UserRound size={15}/> User lookup</a>\n              <a href="#command-center" onClick={()=>setMobileMenu(false)} className="flex items-center gap-3 rounded-xl px-3.5 py-3 text-[12px] font-medium text-zinc-500 transition hover:bg-white/[0.035] hover:text-zinc-200"><Command size={15}/> Command center</a>
             </div>
             <div className="mb-3 mt-10 px-2 text-[9px] font-bold uppercase tracking-[0.24em] text-zinc-700">Account</div>
             <div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-3.5">
@@ -234,6 +287,38 @@ function Dashboard() {
               </div>
             </section>
 
+            <section id="command-center" className="mb-14 scroll-mt-8">
+              <div className="mb-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+                <div><p className="mb-2 text-[9px] font-bold uppercase tracking-[0.22em] text-zinc-500">Bot controls</p><h2 className="text-xl font-bold tracking-[-.04em]">Command center</h2><p className="mt-1.5 text-[11px] text-zinc-600">Browse the commands Strangle has actually registered with Discord.</p></div>
+                {activeGuild && <div className="flex items-center gap-2 rounded-xl border border-white/[0.08] bg-white/[0.025] px-3 py-2 text-[10px] text-zinc-400"><Server size={13}/><span className="max-w-[180px] truncate">{activeGuild.name}</span></div>}
+              </div>
+              <div className="overflow-hidden rounded-[24px] border border-white/[0.08] bg-gradient-to-br from-[#171719] to-[#0d0d0e]">
+                {!activeGuild ? (
+                  <div className="px-6 py-12 text-center"><div className="mx-auto grid size-12 place-items-center rounded-2xl border border-white/[0.08] bg-white/[0.04]"><Command size={19} className="text-zinc-400"/></div><h3 className="mt-4 text-sm font-bold">Choose a server first</h3><p className="mt-2 text-[11px] text-zinc-600">Select “Open command center” on any server where Strangle is installed.</p></div>
+                ) : (
+                  <div className="grid min-h-[390px] lg:grid-cols-[minmax(230px,.85fr)_minmax(0,1.4fr)]">
+                    <div className="border-b border-white/[0.07] p-4 lg:border-b-0 lg:border-r">
+                      <div className="relative mb-3"><Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-600"/><input value={commandQuery} onChange={(event)=>setCommandQuery(event.target.value)} placeholder="Search commands..." className="h-10 w-full rounded-xl border border-white/[0.08] bg-black/25 pl-9 pr-3 text-[10px] text-white outline-none placeholder:text-zinc-700 focus:border-white/20"/></div>
+                      <div className="mb-3 flex items-center justify-between px-1"><span className="text-[9px] font-bold uppercase tracking-[.18em] text-zinc-600">Registered commands</span><span className="text-[9px] tabular-nums text-zinc-500">{commands.length}</span></div>
+                      {commandsLoading ? <div className="space-y-2">{[1,2,3,4,5].map((n)=><div key={n} className="h-12 animate-pulse rounded-xl bg-white/[0.035]"/>)}</div>
+                      : commandsError ? <div role="alert" className="rounded-xl border border-white/[0.08] bg-white/[0.03] p-4 text-[10px] leading-5 text-zinc-400">{commandsError}<button onClick={()=>void selectServer(activeGuild)} className="mt-3 flex items-center gap-2 font-semibold text-white"><RefreshCw size={12}/> Try again</button></div>
+                      : visibleCommands.length ? <div className="max-h-[440px] space-y-1 overflow-y-auto pr-1">{visibleCommands.map((command)=><button key={command.id} onClick={()=>setSelectedCommand(command)} className={`w-full rounded-xl border px-3 py-3 text-left transition ${selectedCommand?.id===command.id?"border-white/20 bg-white/[0.075]":"border-transparent hover:border-white/[0.07] hover:bg-white/[0.035]"}`}><div className="flex items-center justify-between gap-2"><code className="text-[11px] font-semibold text-zinc-200">/{command.name}</code><ArrowUpRight size={12} className="text-zinc-600"/></div><p className="mt-1 line-clamp-2 text-[9px] leading-4 text-zinc-600">{command.description || "No description provided."}</p></button>)}</div>
+                      : <p className="rounded-xl border border-dashed border-white/[0.08] p-5 text-center text-[10px] text-zinc-600">{commands.length ? "No commands match that search." : "No registered application commands were returned by Discord."}</p>}
+                    </div>
+                    <div className="p-5 sm:p-6">
+                      {selectedCommand ? <div>
+                        <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="mb-2 text-[9px] font-bold uppercase tracking-[.18em] text-zinc-600">Command details</p><h3 className="font-mono text-xl font-bold text-white">/{selectedCommand.name}</h3></div><span className="rounded-full border border-white/[0.09] px-2.5 py-1 text-[8px] text-zinc-500">{selectedCommand.nsfw?"Age-restricted":"Slash command"}</span></div>
+                        <p className="mt-3 text-[11px] leading-6 text-zinc-400">{selectedCommand.description || "No description provided."}</p>
+                        <div className="mt-5 flex flex-wrap gap-2"><button onClick={()=>copyValue(`/${selectedCommand.name}`)} className="inline-flex items-center gap-2 rounded-xl bg-white px-3.5 py-2.5 text-[10px] font-extrabold text-black transition hover:bg-zinc-200"><Copy size={12}/> Copy command name</button><a href={`https://discord.com/channels/${activeGuild.id}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-white/[0.1] px-3.5 py-2.5 text-[10px] font-semibold text-zinc-300 transition hover:bg-white/[0.05]"><ExternalLink size={12}/> Open Discord</a></div>
+                        <div className="mt-6 border-t border-white/[0.07] pt-5"><h4 className="mb-2 text-[9px] font-bold uppercase tracking-[.18em] text-zinc-600">Options and arguments</h4>{selectedCommand.options?.length ? <div className="divide-y divide-white/[0.05]">{renderOptions(selectedCommand.options)}</div> : <p className="text-[10px] text-zinc-600">This command has no additional options.</p>}</div>
+                        <p className="mt-5 rounded-xl border border-white/[0.06] bg-black/20 p-3 text-[9px] leading-5 text-zinc-600">Discord only accepts slash-command interactions from its own client. Use the command picker in Discord to run this command; this dashboard reads the live registered command list and does not fake or bypass Discord interactions.</p>
+                      </div> : <div className="flex h-full min-h-[300px] flex-col items-center justify-center text-center"><div className="grid size-12 place-items-center rounded-2xl border border-white/[0.08] bg-white/[0.035]"><Command size={18} className="text-zinc-500"/></div><h3 className="mt-4 text-sm font-bold text-zinc-300">Select a command</h3><p className="mt-2 max-w-xs text-[10px] leading-5 text-zinc-600">Its description, required options, choices, and argument types will appear here.</p></div>}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </section>
+
             <div className="mb-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
               <div><h2 className="text-xl font-bold tracking-[-.04em]">Your servers</h2><p className="mt-1.5 text-[11px] text-zinc-600">Select a server to continue.</p></div>
               <div className="relative w-full sm:max-w-[270px]"><Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-600"/><input value={query} onChange={(event)=>setQuery(event.target.value)} placeholder="Search servers..." className="h-10 w-full rounded-xl border border-white/[0.08] bg-white/[0.025] pl-10 pr-4 text-[11px] text-white outline-none transition placeholder:text-zinc-700 focus:border-white/20 focus:bg-white/[0.04]"/></div>
@@ -260,7 +345,7 @@ function Dashboard() {
                     </div>
                     <div className="relative mt-6 flex items-center justify-between border-t border-white/[0.065] pt-4">
                       {guild.botInstalled===true?<span className="flex items-center gap-2 text-[10px] font-semibold text-emerald-300/90"><span className="size-1.5 rounded-full bg-emerald-400"/> Strangle installed</span>:guild.botInstalled===false?<span className="flex items-center gap-2 text-[10px] text-zinc-500"><span className="size-1.5 rounded-full bg-zinc-600"/> Not installed yet</span>:<span className="flex items-center gap-2 text-[10px] text-zinc-600"><CircleHelp size={12}/> Status unavailable</span>}
-                      {guild.botInstalled===false?<a href={guild.inviteUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl bg-white px-3.5 py-2.5 text-[10px] font-extrabold text-black transition hover:bg-zinc-200">Add Strangle <ArrowUpRight size={13}/></a>:<button disabled title="Live bot controls are not connected yet" className="inline-flex cursor-not-allowed items-center gap-2 rounded-xl border border-white/[0.08] px-3 py-2.5 text-[10px] font-semibold text-zinc-600">Controls soon <ChevronDown size={12}/></button>}
+                      {guild.botInstalled===false?<a href={guild.inviteUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl bg-white px-3.5 py-2.5 text-[10px] font-extrabold text-black transition hover:bg-zinc-200">Add Strangle <ArrowUpRight size={13}/></a>:<button onClick={()=>void selectServer(guild)} className="inline-flex items-center gap-2 rounded-xl bg-white px-3.5 py-2.5 text-[10px] font-extrabold text-black transition hover:bg-zinc-200">Open command center <ArrowUpRight size={13}/></button>}
                     </div>
                   </article>
                 })}

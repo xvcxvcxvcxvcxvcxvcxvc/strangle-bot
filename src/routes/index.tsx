@@ -352,6 +352,7 @@ function Index() {
           <span>{BOT_NAME} is not affiliated with Discord.</span>
         </div>
       </footer>
+      <StrangleAI />
     </div>
   );
 }

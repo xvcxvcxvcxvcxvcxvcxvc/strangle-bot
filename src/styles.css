@@ -304,9 +304,9 @@ a.bg-primary:hover::after { transform: rotate(22deg) translateX(620%); }
   }
 }
 
-/* Photographic straight-razor cursor asset. */
+/* Real double-edge razor blade only — no handle. */
 @media (hover: hover) and (pointer: fine) {
   html, body, body * {
-    cursor: url("https://www.pngmart.com/files/22/Razor-Blade-PNG-Free-Download.png") 12 12, auto !important;
+    cursor: url("https://wallpapers.com/images/hd/razor-blade-close-up-4xw91ky3xijeq8rx.png") 18 18, auto !important;
   }
 }

@@ -15,6 +15,7 @@ import type { ReactNode } from "react";
 import { BotMessage, ChatButtons, ChatWindow, UserMessage } from "@/components/site/ChatMock";
 import { DiscordIcon, LogoMark } from "@/components/site/Logo";
 import { WaveField } from "@/components/site/WaveField";
+import { StrangleAI } from "@/components/site/StrangleAI";
 import {
   Accordion,
   AccordionContent,
@@ -127,6 +128,7 @@ function Feature({
         <p className="mt-5 max-w-md text-base leading-8 text-zinc-400 sm:text-lg">{text}</p>
       </div>
       <div className={cn(flip && "lg:order-1")}>{children}</div>
+      <StrangleAI />
     </div>
   );
 }

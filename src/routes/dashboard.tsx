@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import {
-  ArrowDownRight, ArrowUpRight, Check, ChevronDown, CircleHelp, Command,
-  ExternalLink, LayoutDashboard, LogOut, Plus, Search, Server, Shield,
-  ShieldAlert, ShieldCheck, Sparkles, Users, X,
+  ArrowUpRight, Check, ChevronDown, CircleHelp, Command,
+  ExternalLink, LayoutDashboard, LogOut, Search, Server, Shield,
+  ShieldAlert, ShieldCheck, Sparkles, X,
 } from "lucide-react";
 import { BOT_AVATAR_URL, BOT_NAME } from "@/lib/site";
 import { DiscordIcon } from "@/components/site/Logo";

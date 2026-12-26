@@ -1,22 +1,16 @@
 import { useEffect } from "react";
 
-/**
- * Small synthesized UI sounds. Audio is created only after a real user gesture,
- * so the browser's autoplay policy is respected and no external sound files are needed.
- */
+/** Lightweight synthesized UI sounds. Audio unlocks on the first real interaction. */
 export function SiteSounds() {
   useEffect(() => {
     let audio: AudioContext | null = null;
     let lastHoverAt = 0;
     let lastTypeAt = 0;
 
-    const getAudio = () => {
-      if (typeof window === "undefined") return null;
-      const AudioContextClass = window.AudioContext;
-      if (!AudioContextClass) return null;
-      audio ??= new AudioContextClass();
+    const unlockAudio = () => {
+      if (typeof window === "undefined" || !window.AudioContext) return;
+      audio ??= new window.AudioContext();
       if (audio.state === "suspended") void audio.resume();
-      return audio;
     };
 
     const tone = (
@@ -25,24 +19,22 @@ export function SiteSounds() {
       volume: number,
       waveform: OscillatorType = "sine",
       endFrequency = frequency,
+      startAt = 0,
     ) => {
-      const context = getAudio();
-      if (!context) return;
-      const oscillator = context.createOscillator();
-      const gain = context.createGain();
+      if (!audio || audio.state !== "running") return;
+      const start = audio.currentTime + startAt;
+      const oscillator = audio.createOscillator();
+      const gain = audio.createGain();
       oscillator.type = waveform;
-      oscillator.frequency.setValueAtTime(frequency, context.currentTime);
-      oscillator.frequency.exponentialRampToValueAtTime(
-        Math.max(1, endFrequency),
-        context.currentTime + duration,
-      );
-      gain.gain.setValueAtTime(0.0001, context.currentTime);
-      gain.gain.exponentialRampToValueAtTime(volume, context.currentTime + 0.006);
-      gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + duration);
+      oscillator.frequency.setValueAtTime(frequency, start);
+      oscillator.frequency.exponentialRampToValueAtTime(Math.max(1, endFrequency), start + duration);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(volume, start + 0.004);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
       oscillator.connect(gain);
-      gain.connect(context.destination);
-      oscillator.start();
-      oscillator.stop(context.currentTime + duration + 0.01);
+      gain.connect(audio.destination);
+      oscillator.start(start);
+      oscillator.stop(start + duration + 0.005);
     };
 
     const isInteractive = (target: EventTarget | null) =>
@@ -51,44 +43,45 @@ export function SiteSounds() {
         : null;
 
     const onPointerOver = (event: PointerEvent) => {
-      if (event.pointerType === "touch" || !isInteractive(event.target)) return;
-      if (isInteractive(event.relatedTarget)) return;
+      if (event.pointerType === "touch" || !audio || audio.state !== "running") return;
+      if (!isInteractive(event.target) || isInteractive(event.relatedTarget)) return;
       const now = performance.now();
-      if (now - lastHoverAt < 75) return;
+      if (now - lastHoverAt < 90) return;
       lastHoverAt = now;
-      tone(1050, 0.035, 0.012, "sine", 780);
+      tone(1050, 0.025, 0.009, "sine", 820);
     };
 
     const onClick = (event: MouseEvent) => {
       if (!isInteractive(event.target)) return;
-      tone(620, 0.055, 0.035, "triangle", 390);
-      window.setTimeout(() => tone(880, 0.04, 0.018, "sine", 720), 28);
+      unlockAudio();
+      tone(620, 0.045, 0.025, "triangle", 410);
+      tone(880, 0.03, 0.012, "sine", 740, 0.022);
     };
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
       const target = event.target;
       if (!(target instanceof HTMLElement)) return;
-      const typingField =
-        target.isContentEditable ||
-        target instanceof HTMLInputElement ||
-        target instanceof HTMLTextAreaElement;
-      if (!typingField || event.key.length !== 1 && event.key !== "Backspace" && event.key !== "Enter") return;
+      const typingField = target.isContentEditable || target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement;
+      if (!typingField || (event.key.length !== 1 && event.key !== "Backspace" && event.key !== "Enter")) return;
+      unlockAudio();
       const now = performance.now();
-      if (now - lastTypeAt < 22) return;
+      if (now - lastTypeAt < 28) return;
       lastTypeAt = now;
-      const pitch = event.key === "Enter" ? 520 : event.key === "Backspace" ? 340 : 720 + Math.random() * 120;
-      tone(pitch, 0.022, 0.012, "square", pitch * 0.82);
+      const pitch = event.key === "Enter" ? 520 : event.key === "Backspace" ? 340 : 720 + Math.random() * 100;
+      tone(pitch, 0.018, 0.009, "square", pitch * 0.84);
     };
 
+    document.addEventListener("pointerdown", unlockAudio, { capture: true, passive: true });
+    document.addEventListener("keydown", onKeyDown, true);
     document.addEventListener("pointerover", onPointerOver, true);
     document.addEventListener("click", onClick, true);
-    document.addEventListener("keydown", onKeyDown, true);
 
     return () => {
+      document.removeEventListener("pointerdown", unlockAudio, true);
+      document.removeEventListener("keydown", onKeyDown, true);
       document.removeEventListener("pointerover", onPointerOver, true);
       document.removeEventListener("click", onClick, true);
-      document.removeEventListener("keydown", onKeyDown, true);
       if (audio) void audio.close();
     };
   }, []);

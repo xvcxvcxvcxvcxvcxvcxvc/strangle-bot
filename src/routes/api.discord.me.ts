@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { clearSessionCookie, DISCORD_API, readSession } from "../lib/discord-auth.server";
+import { BOT_CLIENT_ID } from "../lib/site";
 
 type DiscordGuild = {
   id: string;
@@ -53,7 +54,7 @@ export const Route = createFileRoute("/api/discord/me")({
               name: guild.name,
               icon: guild.icon,
               botInstalled,
-              inviteUrl: `https://discord.com/oauth2/authorize?client_id=${encodeURIComponent(process.env.DISCORD_CLIENT_ID ?? "")}&permissions=8&scope=bot%20applications.commands&guild_id=${guild.id}&disable_guild_select=true`,
+              inviteUrl: `https://discord.com/oauth2/authorize?client_id=${encodeURIComponent(process.env.DISCORD_CLIENT_ID || BOT_CLIENT_ID)}&permissions=8&integration_type=0&scope=applications.commands%20bot&guild_id=${guild.id}&disable_guild_select=true`,
             };
           }));
 

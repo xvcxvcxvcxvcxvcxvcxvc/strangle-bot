@@ -93,27 +93,28 @@
   --card-foreground: oklch(0.97 0.006 15);
   --popover: var(--card);
   --popover-foreground: var(--card-foreground);
-  --primary: oklch(0.9 0.05 12);
-  --primary-foreground: oklch(0.2 0.04 15);
+  --primary: oklch(0.97 0 0);
+  --primary-foreground: oklch(0.08 0 0);
   --secondary: oklch(0.12 0 0);
   --secondary-foreground: oklch(0.97 0.006 15);
   --muted: oklch(0.12 0 0);
   --muted-foreground: oklch(0.7 0.02 15);
   --accent: oklch(0.16 0.015 20);
   --accent-foreground: oklch(0.97 0.006 15);
-  --brand: oklch(0.66 0.21 20);
+  --brand: oklch(0.92 0 0);
   --success: oklch(0.76 0.16 155);
   --warning: oklch(0.82 0.15 80);
-  --destructive: oklch(0.66 0.21 25);
+  --destructive: oklch(0.72 0 0);
   --destructive-foreground: oklch(0.98 0.003 15);
   --border: oklch(1 0 0 / 9%);
   --input: oklch(1 0 0 / 14%);
-  --ring: oklch(0.66 0.21 20);
+  --ring: oklch(0.92 0 0);
   --chat: oklch(0.07 0 0);
   --chat-embed: oklch(0.045 0 0);
-  --shadow-glow: 0 0 0 1px color-mix(in oklab, var(--primary) 40%, transparent),
-    0 12px 40px -8px color-mix(in oklab, var(--brand) 55%, transparent);
-  --chart-1: oklch(0.66 0.21 20);
+  --shadow-glow: 0 0 0 1px color-mix(in oklab, white 45%, transparent),
+    0 0 24px color-mix(in oklab, white 24%, transparent),
+    0 12px 40px -8px color-mix(in oklab, white 18%, transparent);
+  --chart-1: oklch(0.92 0 0);
   --chart-2: oklch(0.76 0.16 155);
   --chart-3: oklch(0.82 0.15 80);
   --chart-4: oklch(0.7 0.15 300);

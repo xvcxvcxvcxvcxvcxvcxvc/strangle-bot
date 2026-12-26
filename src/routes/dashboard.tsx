@@ -38,7 +38,7 @@ function Dashboard() {
   const [loggingOut, setLoggingOut] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
   const [lookupId, setLookupId] = useState("");
-  const [lookupUser, setLookupUser] = useState<null | { id: string; username: string; displayName: string; discriminator: string | null; avatarUrl: string | null; bannerUrl: string | null; accentColor: number | null; bannerColor: string | null; publicFlags: number; isBot: boolean; isSystem: boolean }>(null);
+  const [lookupUser, setLookupUser] = useState<null | { id: string; username: string; displayName: string; discriminator: string | null; avatarUrl: string | null; bannerUrl: string | null; accentColor: number | null; bannerColor: string | null; publicFlags: number; isBot: boolean; isSystem: boolean; servers: { id: string; name: string; iconUrl: string | null; nickname: string | null; roleCount: number; joinedAt: string | null; pending: boolean }[]; serversChecked: number }>(null);
   const [lookupLoading, setLookupLoading] = useState(false);
   const [lookupError, setLookupError] = useState("");
 
@@ -224,7 +224,11 @@ function Dashboard() {
                       <div className="rounded-xl border border-white/[0.06] bg-white/[0.025] p-3"><p className="text-[8px] font-bold uppercase tracking-[0.16em] text-zinc-600">Public flags</p><p className="mt-1.5 text-[10px] text-zinc-300">{lookupUser.publicFlags ? lookupUser.publicFlags.toString(2).replace(/0/g,"").length+" public flag(s)" : "No public flags returned"}</p></div>
                       <div className="rounded-xl border border-white/[0.06] bg-white/[0.025] p-3"><p className="text-[8px] font-bold uppercase tracking-[0.16em] text-zinc-600">Profile banner</p><p className="mt-1.5 text-[10px] text-zinc-300">{lookupUser.bannerUrl?"Available":"No banner set"}</p></div>
                     </div>
-                    <p className="mt-4 text-[9px] leading-5 text-zinc-600">Only information Discord makes available through its public user profile endpoint is shown. Private account data, messages, email addresses, and IP addresses are not accessible.</p>
+                    <div className="mt-6 border-t border-white/[0.07] pt-5">
+                      <div className="flex items-end justify-between gap-2"><div><h4 className="text-sm font-bold text-white">Shared servers</h4><p className="mt-1 text-[9px] text-zinc-600">Servers you administer where this user is a member.</p></div><span className="text-[9px] text-zinc-500">{lookupUser.servers.length} found / {lookupUser.serversChecked} checked</span></div>
+                      {lookupUser.servers.length ? <div className="mt-3 space-y-2">{lookupUser.servers.map(server=><div key={server.id} className="flex items-center gap-3 rounded-xl border border-white/[0.06] bg-white/[0.025] p-3">{server.iconUrl?<img src={server.iconUrl} alt="" className="size-9 rounded-xl object-cover"/>:<div className="grid size-9 place-items-center rounded-xl bg-white/[0.06] text-xs">{server.name.slice(0,1)}</div>}<div className="min-w-0 flex-1"><p className="truncate text-[11px] font-semibold">{server.name}</p><p className="mt-1 text-[9px] text-zinc-600">{server.nickname ? "Nickname: " + server.nickname + " · " : ""}{server.roleCount} role(s){server.pending ? " · Pending" : ""}</p></div>{server.joinedAt?<span className="text-[9px] text-zinc-500">{new Date(server.joinedAt).toLocaleDateString()}</span>:null}</div>)}</div>:<p className="mt-3 rounded-xl border border-dashed border-white/[0.09] p-4 text-center text-[10px] text-zinc-600">No membership matches in the servers checked.</p>}
+                    </div>
+                    <p className="mt-4 text-[9px] leading-5 text-zinc-600">Discord does not expose a global server list for other users. This only checks servers you administer where Strangle is installed and can access member lists.</p>
                   </div>
                 </div>}
               </div>

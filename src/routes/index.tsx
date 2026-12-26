@@ -310,6 +310,7 @@ function Index() {
               </li>
             ))}
           </ul>
+          </div>
         </section>
 
         <section id="faq" className="mx-auto max-w-3xl scroll-mt-10 px-6 py-28">

@@ -442,3 +442,137 @@ a.bg-primary:hover { box-shadow: 0 14px 44px rgb(255 255 255 / 9%); }
 @media (prefers-reduced-motion: reduce) {
   .dashboard-server { animation: none; }
 }
+
+
+/* STRANGLE / DISTINCTIVE SYSTEMS IDENTITY */
+.homepage-hero {
+  min-height: 820px;
+  background:
+    radial-gradient(ellipse at 78% 48%, rgb(255 255 255 / 6%), transparent 31%),
+    linear-gradient(115deg, #080809 0%, #0c0c0e 52%, #080809 100%) !important;
+}
+.homepage-hero::after {
+  content: "STR / 001";
+  position: absolute;
+  right: clamp(18px, 4vw, 64px);
+  top: 116px;
+  writing-mode: vertical-rl;
+  font: 700 9px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: .28em;
+  color: rgb(255 255 255 / 22%);
+  pointer-events: none;
+}
+.hero-kicker { animation: hero-arrive 850ms 40ms both; }
+.hero-title { max-width: 780px; }
+.hero-title span {
+  position: relative;
+  width: fit-content;
+  padding-right: .08em;
+}
+.hero-title span::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -.12em;
+  width: 36%;
+  height: 3px;
+  background: linear-gradient(90deg, #fff, transparent);
+  opacity: .65;
+}
+.hero-footnote span:nth-child(odd) { transition: color 250ms ease; }
+.hero-footnote span:nth-child(odd):hover { color: #fff; }
+.hero-preview {
+  filter: drop-shadow(0 36px 65px rgb(0 0 0 / 55%));
+}
+.hero-preview > div:last-of-type {
+  border-radius: 22px 22px 22px 5px !important;
+  outline: 1px solid rgb(255 255 255 / 3%);
+  outline-offset: 7px;
+}
+.hero-preview > div:last-of-type::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: repeating-linear-gradient(to bottom, transparent 0, transparent 5px, rgb(255 255 255 / 1.2%) 6px);
+  opacity: .28;
+}
+.system-index {
+  box-shadow: 0 22px 60px rgb(0 0 0 / 22%);
+}
+.system-index-item {
+  position: relative;
+  transition: background 300ms ease, padding 300ms cubic-bezier(.2,.8,.2,1);
+}
+.system-index-item::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 20%;
+  bottom: 20%;
+  width: 1px;
+  background: linear-gradient(transparent, rgb(255 255 255 / 65%), transparent);
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+.system-index-item:hover {
+  background: linear-gradient(110deg, rgb(255 255 255 / 4%), transparent);
+}
+.system-index-item:hover::before { opacity: 1; }
+#features { position: relative; }
+#features::before {
+  content: "FIELD GUIDE / 01—04";
+  display: block;
+  width: fit-content;
+  margin: 0 0 34px auto;
+  font: 700 9px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: .2em;
+  color: rgb(255 255 255 / 26%);
+}
+#features > .group {
+  position: relative;
+  overflow: hidden;
+}
+#features > .group::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 90px;
+  height: 90px;
+  border-top: 1px solid rgb(255 255 255 / 15%);
+  border-right: 1px solid rgb(255 255 255 / 15%);
+  border-radius: 0 28px 0 0;
+  pointer-events: none;
+  opacity: .45;
+}
+#features > .group > div:first-child > p:first-child span {
+  width: 42px;
+  background: linear-gradient(90deg, #fff, transparent);
+}
+#features li { position: relative; overflow: hidden; }
+#features li::after {
+  content: "";
+  position: absolute;
+  right: 17px;
+  top: 17px;
+  width: 5px;
+  height: 5px;
+  border: 1px solid rgb(255 255 255 / 32%);
+  transform: rotate(45deg);
+  transition: transform 300ms ease, background 300ms ease;
+}
+#features li:hover::after {
+  transform: rotate(135deg);
+  background: white;
+}
+@media (max-width: 767px) {
+  .homepage-hero { min-height: auto; }
+  .homepage-hero::after { top: 100px; right: 14px; font-size: 8px; }
+  .hero-title span::after { height: 2px; }
+  #features::before { margin-bottom: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .system-index-item, .system-index-item::before, #features li::after { transition: none; }
+}

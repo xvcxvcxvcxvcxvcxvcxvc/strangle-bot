@@ -1,0 +1,18 @@
+services:
+  - type: worker
+    name: strangle-discord-bot
+    runtime: node
+    rootDir: bot
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: DISCORD_BOT_TOKEN
+        sync: false
+      - key: DISCORD_CLIENT_ID
+        sync: false
+      - key: DATA_DIR
+        value: /var/data
+    disk:
+      name: strangle-bot-data
+      mountPath: /var/data
+      sizeGB: 1

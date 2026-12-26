@@ -134,7 +134,7 @@ function Feature({
 function Index() {
   return (
     <div className="min-h-screen">
-      <header className="absolute inset-x-0 top-0 z-20">
+      <header className="fixed inset-x-0 top-0 z-30 border-b border-white/[0.06] bg-background/75 backdrop-blur-xl">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-5">
           <a href="#top" className="flex items-center gap-2.5 text-xl font-semibold tracking-tight">
             <LogoMark />
@@ -154,7 +154,7 @@ function Index() {
       <main id="top">
         <section className="relative isolate overflow-hidden">
           <WaveField />
-          <div className="relative mx-auto flex min-h-[46rem] max-w-5xl flex-col items-center px-5 pt-36 pb-40 text-center">
+          <div className="relative mx-auto flex min-h-[48rem] max-w-5xl flex-col items-center px-5 pt-40 pb-40 text-center">
             <div className="mb-8 flex items-center gap-3 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 shadow-2xl shadow-black/20 backdrop-blur">
               <span className="relative">
                 <img
@@ -169,7 +169,7 @@ function Index() {
                 <span className="block text-xs text-muted-foreground">Discord bot · Ready to join</span>
               </span>
             </div>
-            <h1 className="text-5xl font-semibold tracking-tighter text-balance sm:text-7xl lg:text-8xl">
+            <h1 className="max-w-4xl text-5xl font-semibold tracking-tighter text-balance drop-shadow-[0_8px_35px_rgba(0,0,0,0.35)] sm:text-7xl lg:text-8xl">
               {BOT_NAME.toLowerCase()} keeps your server in line
             </h1>
             <p className="mt-7 max-w-xl text-lg text-muted-foreground sm:text-xl">

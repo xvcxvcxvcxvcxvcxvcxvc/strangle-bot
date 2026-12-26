@@ -157,6 +157,7 @@ function Dashboard() {
             <div className="space-y-1">
               <a href="#servers" className="flex items-center gap-3 rounded-xl border border-white/[0.07] bg-white/[0.055] px-3.5 py-3 text-[12px] font-semibold text-white"><LayoutDashboard size={15} className="text-zinc-300"/> Overview <span className="ml-auto size-1.5 rounded-full bg-zinc-400"/></a>
               <a href="#servers" className="flex items-center gap-3 rounded-xl px-3.5 py-3 text-[12px] font-medium text-zinc-500 transition hover:bg-white/[0.035] hover:text-zinc-200"><Server size={15}/> My servers</a>
+              <a href="#user-lookup" onClick={()=>setMobileMenu(false)} className="flex items-center gap-3 rounded-xl px-3.5 py-3 text-[12px] font-medium text-zinc-500 transition hover:bg-white/[0.035] hover:text-zinc-200"><UserRound size={15}/> User lookup</a>
             </div>
             <div className="mb-3 mt-10 px-2 text-[9px] font-bold uppercase tracking-[0.24em] text-zinc-700">Account</div>
             <div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-3.5">

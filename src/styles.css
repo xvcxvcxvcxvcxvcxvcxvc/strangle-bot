@@ -892,3 +892,57 @@ main:has(> div > section) button:active { transform: scale(.985); }
     transition-duration: .01ms !important;
   }
 }
+
+
+/* FINAL PASS — quieter surfaces, stronger hierarchy, and less off-screen work. */
+@supports (content-visibility: auto) {
+  main > section:not(.homepage-hero):not(.system-index) {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 820px;
+  }
+}
+html { text-size-adjust: 100%; }
+body { overflow-x: clip; }
+button, a { -webkit-tap-highlight-color: transparent; }
+a:focus-visible, button:focus-visible, input:focus-visible {
+  outline: 2px solid rgb(255 255 255 / 82%);
+  outline-offset: 4px;
+}
+.homepage-hero .hero-preview {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+.homepage-hero .hero-preview > div:last-of-type::before {
+  content: none;
+}
+.system-index-item { min-width: 0; }
+.system-index-item > span:nth-child(2) { min-width: 0; }
+.system-index-item > span:nth-child(2) > span { overflow-wrap: anywhere; }
+#features > .group { isolation: isolate; }
+#features > .group > div { min-width: 0; }
+#features li { min-width: 0; }
+#play > div {
+  border-color: rgb(255 255 255 / 10%);
+  background:
+    radial-gradient(ellipse at 100% 0%, rgb(255 255 255 / 4%), transparent 45%),
+    linear-gradient(145deg, #111113, #09090a 70%);
+  box-shadow: 0 28px 90px rgb(0 0 0 / 42%), inset 0 1px 0 rgb(255 255 255 / 4%);
+}
+#play button:not(:disabled):active { transform: scale(.96); }
+#play button:disabled { cursor: default; }
+#play button:focus-visible { outline-offset: 3px; }
+#faq [data-state="open"] { color: #fff; }
+footer { border-color: rgb(255 255 255 / 9%); }
+@media (hover: hover) and (pointer: fine) {
+  #features li:hover, .system-index-item:hover { will-change: transform; }
+}
+@media (max-width: 767px) {
+  .homepage-hero .hero-preview > div:last-of-type { outline: 0; }
+  #play { padding-inline: 18px; }
+  #play > div { border-radius: 22px; }
+  #play > div > div > div:first-child { padding: 24px; }
+  #play > div > div > div:last-child { padding: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .homepage-hero .hero-preview { transform: none; }
+}

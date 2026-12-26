@@ -1,6 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { DISCORD_API, readSession } from "../lib/discord-auth.server";
 
+type DiscordGuild = { id: string; name: string; icon: string | null; owner: boolean; permissions: string };
+type GuildMember = { nick?: string | null; roles?: string[]; joined_at?: string | null; pending?: boolean };
+
 type DiscordUser = {
   id: string;
   username: string;
@@ -68,32 +71,51 @@ export const Route = createFileRoute("/api/discord/user-lookup")({
         }
 
         try {
-          const response = await fetch(`${DISCORD_API}/users/${userId}`, {
-            headers: { Authorization: `Bot ${botToken}` },
-            signal: AbortSignal.timeout(10000),
-          });
+          const [response, guildResponse] = await Promise.all([
+            fetch(`${DISCORD_API}/users/${userId}`, {
+              headers: { Authorization: `Bot ${botToken}` }, signal: AbortSignal.timeout(10000),
+            }),
+            fetch(`${DISCORD_API}/users/@me/guilds?with_counts=false`, {
+              headers: { Authorization: `Bearer ${session.accessToken}` }, signal: AbortSignal.timeout(10000),
+            }),
+          ]);
           if (response.status === 404) return Response.json({ error: "No Discord user was found for that ID." }, { status: 404, headers });
           if (response.status === 401 || response.status === 403) return Response.json({ error: "Discord rejected the bot credentials. Check the server-side DISCORD_BOT_TOKEN." }, { status: 502, headers });
           if (!response.ok) return Response.json({ error: "Discord couldn't complete the lookup. Try again in a moment." }, { status: 502, headers });
+          if (guildResponse.status === 401) return Response.json({ error: "Your Discord session expired. Sign in again." }, { status: 401, headers });
+          if (!guildResponse.ok) return Response.json({ error: "Couldn't read the servers available to your Discord account." }, { status: 502, headers });
 
           const user = await response.json() as DiscordUser;
+          const guilds = await guildResponse.json() as DiscordGuild[];
+          const adminGuilds = guilds.filter(guild => guild.owner || (BigInt(guild.permissions) & 8n) === 8n);
+          const matches = await Promise.all(adminGuilds.map(async guild => {
+            try {
+              const memberResponse = await fetch(`${DISCORD_API}/guilds/${guild.id}/members/${userId}`, {
+                headers: { Authorization: `Bot ${botToken}` }, signal: AbortSignal.timeout(8000),
+              });
+              if (!memberResponse.ok) return null;
+              const member = await memberResponse.json() as GuildMember;
+              return {
+                id: guild.id, name: guild.name,
+                iconUrl: guild.icon ? `https://cdn.discordapp.com/icons/${guild.id}/${guild.icon}.png?size=128` : null,
+                nickname: member.nick ?? null, roleCount: member.roles?.length ?? 0,
+                joinedAt: member.joined_at ?? null, pending: member.pending ?? false,
+              };
+            } catch { return null; }
+          }));
           return Response.json({
             user: {
-              id: user.id,
-              username: user.username,
-              displayName: user.global_name ?? user.username,
+              id: user.id, username: user.username, displayName: user.global_name ?? user.username,
               discriminator: user.discriminator && user.discriminator !== "0" ? user.discriminator : null,
               avatarUrl: assetUrl(user.id, user.avatar, "avatars"),
               bannerUrl: assetUrl(user.id, user.banner, "banners"),
-              accentColor: user.accent_color ?? null,
-              bannerColor: user.banner_color ?? null,
-              publicFlags: user.public_flags ?? 0,
-              isBot: user.bot ?? false,
-              isSystem: user.system ?? false,
+              accentColor: user.accent_color ?? null, bannerColor: user.banner_color ?? null,
+              publicFlags: user.public_flags ?? 0, isBot: user.bot ?? false, isSystem: user.system ?? false,
+              servers: matches.filter((item): item is NonNullable<typeof item> => item !== null),
+              serversChecked: adminGuilds.length,
             },
           }, { headers });
-        } catch (error) {
-          console.error("Discord user lookup failed:", error);
+        } catch (error) {          console.error("Discord user lookup failed:", error);
           return Response.json({ error: "Couldn't reach Discord right now. Try again." }, { status: 502, headers });
         }
       },

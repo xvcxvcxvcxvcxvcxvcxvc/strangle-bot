@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import {
-  ArrowUpRight, Check, ChevronDown, CircleHelp, Command,
+  ArrowUpRight, Check, CircleHelp, Command,
   ExternalLink, LayoutDashboard, LogOut, Search, Server, Shield,
   ShieldAlert, ShieldCheck, Sparkles, X, UserRound, Copy, RefreshCw,
 } from "lucide-react";

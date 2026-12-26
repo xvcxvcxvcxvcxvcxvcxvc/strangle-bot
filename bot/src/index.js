@@ -11,7 +11,7 @@ import {
   removeGuild,
   updateGuildConfig,
 } from "./config-store.js";
-import { canManageServer } from "./commands.js";
+import { canManageServer, commands } from "./commands.js";
 import { renderWelcomeMessage } from "./messages.js";
 
 const token = process.env.DISCORD_BOT_TOKEN;
@@ -27,9 +27,22 @@ const client = new Client({
   intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMembers],
 });
 
-client.once(Events.ClientReady, (readyClient) => {
+client.once(Events.ClientReady, async (readyClient) => {
   console.log(`Strangle is online as ${readyClient.user.tag}`);
   console.log(`Connected to ${readyClient.guilds.cache.size} server(s).`);
+
+  // Register slash commands automatically whenever the bot starts.
+  // Set DISCORD_GUILD_ID on the host for instant test-server updates;
+  // otherwise commands are registered globally and may take time to appear.
+  try {
+    const guildId = process.env.DISCORD_GUILD_ID;
+    await readyClient.application.commands.set(commands, guildId || undefined);
+    console.log(
+      `Registered ${commands.length} slash command(s) ${guildId ? `for test server ${guildId}` : "globally"}.`,
+    );
+  } catch (error) {
+    console.error("Could not register slash commands:", error);
+  }
 });
 
 client.on(Events.GuildCreate, async (guild) => {

@@ -47,7 +47,6 @@ export const Route = createFileRoute("/")({
 
 const NAV = [
   { href: "#features", label: "Features" },
-  { href: "#commands", label: "Commands" },
   { href: "#faq", label: "FAQ" },
   { href: "https://forms.gle/1kGnHRnArkbK88tF7", label: "Support" },
 ];
@@ -200,19 +199,13 @@ function Index() {
             </div>
             <h1 data-reveal="up" className="hero-title max-w-3xl text-5xl font-black leading-[0.98] tracking-[-0.065em] text-balance text-white sm:text-7xl lg:text-[5.6rem]">
               Your server.
-              <span className="block bg-gradient-to-r from-white via-zinc-200 to-zinc-500 bg-clip-text text-transparent">{BOT_NAME.toLowerCase()} in control.</span>
+              <span className="block bg-gradient-to-r from-white via-zinc-200 to-zinc-500 bg-clip-text text-transparent">One command away.</span>
             </h1>
             <p data-reveal="up" className="hero-copy mt-7 max-w-xl text-lg leading-8 text-zinc-400 sm:text-xl">
               The tools your community needs, without the clutter. Lock down raids, keep moderation accountable, play music and build an economy — all from Discord.
             </p>
             <div data-reveal="up" className="hero-actions mt-10 flex flex-wrap items-center gap-3">
               <InviteButton size="lg" />
-              <a
-                href="#commands"
-                className="inline-flex h-13 items-center rounded-full border border-white/10 bg-white/[0.04] px-7 text-base font-semibold text-white transition-all hover:border-white/20 hover:bg-white/[0.08]"
-              >
-                See the commands
-              </a>
             </div>
           </div>
           <div data-reveal="right" className="hero-preview relative mx-auto w-full max-w-xl lg:ml-auto">
@@ -225,7 +218,7 @@ function Index() {
               <div className="space-y-4 p-5 sm:p-7">
                 <div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-4"><div className="flex items-center justify-between"><span className="text-xs font-semibold uppercase tracking-widest text-zinc-500">Example activity</span><span className="text-xs text-zinc-600">UI PREVIEW</span></div><p className="mt-3 text-sm font-semibold text-white">Unapproved bot detected</p><p className="mt-1 text-sm text-zinc-500">An example of how a security alert can appear in your server.</p><div className="mt-4 h-1.5 overflow-hidden rounded-full bg-white/[0.06]"><div className="h-full w-full rounded-full bg-gradient-to-r from-zinc-600 to-white" /></div></div>
                 <div className="grid grid-cols-2 gap-3"><div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-4"><p className="text-xs text-zinc-500">Protection</p><p className="mt-2 text-xl font-bold text-white">Active</p><p className="mt-1 text-xs text-zinc-200">Protection tools</p></div><div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-4"><p className="text-xs text-zinc-500">Moderation</p><p className="mt-2 text-xl font-bold text-white">Tracked</p><p className="mt-1 text-xs text-zinc-400">Moderation tools</p></div></div>
-                <div className="rounded-2xl border border-white/15 bg-white/[0.045] p-4"><p className="font-mono text-xs text-white">/lockdown <span className="text-zinc-500">— secure the server</span></p><p className="mt-2 text-xs text-zinc-500">Fast actions. Clear logs. No dashboard maze.</p></div>
+                <div className="rounded-2xl border border-white/15 bg-white/[0.045] p-4"><p className="text-sm font-semibold text-white">Server protection, one step away.</p><p className="mt-2 text-xs text-zinc-500">Fast actions. Clear logs. No dashboard maze.</p></div>
               </div>
             </div>
             <p className="mt-4 text-center text-xs tracking-wide text-zinc-600">Illustrative preview — not live server data.</p>
@@ -262,7 +255,7 @@ function Index() {
             text="Bans, timeouts and warnings become numbered cases, so any mod can look back at what happened and why."
           >
             <ChatWindow label={`Example: a moderator bans a member and ${BOT_NAME} logs it as a numbered case`}>
-              <UserMessage name="mara" time="Today at 10:39 PM" text="/ban @nova spamming invites" />
+              <UserMessage name="mara" time="Today at 10:39 PM" text="Ban @nova for spamming invites" />
               <BotMessage time="Today at 10:39 PM" title="Banned nova">
                 <p>Case #128 · logged to #mod-log</p>
                 <p>
@@ -281,7 +274,7 @@ function Index() {
             text="Queue songs and playlists, skip, loop and pull up lyrics without leaving the chat."
           >
             <ChatWindow label={`Example: a member asks for a song and ${BOT_NAME} starts playing it`}>
-              <UserMessage name="jules" time="Today at 8:02 PM" text="/play midnight city" />
+              <UserMessage name="jules" time="Today at 8:02 PM" text="Play Midnight City" />
               <BotMessage time="Today at 8:02 PM" tone="success" title="Now playing">
                 <p className="text-foreground">Midnight City</p>
                 <p>4:03 · requested by jules · 3 more in queue</p>
@@ -297,7 +290,7 @@ function Index() {
             text="Work shifts, pull heists, buy from the shop and climb the leaderboard. Everyone starts with $1,000."
           >
             <ChatWindow label={`Example: a member starts a heist and ${BOT_NAME} opens it for others to join`}>
-              <UserMessage name="mara" time="Today at 9:15 PM" text="/heist" />
+              <UserMessage name="mara" time="Today at 9:15 PM" text="Start a heist" />
               <BotMessage time="Today at 9:15 PM" tone="warning" title="Heist starting">
                 <p>
                   <span className="text-foreground">@mara</span> is hitting the vault. 30 seconds to
@@ -322,24 +315,6 @@ function Index() {
               </li>
             ))}
           </ul>
-        </section>
-
-        <section id="commands" data-reveal="up" className="scroll-mt-10 border-y border-white/[0.06] bg-[#050505] px-6 py-28">
-          <div className="mx-auto max-w-7xl">
-          <p className="text-xs font-bold uppercase tracking-[0.24em] text-white">SIMPLE TO USE</p>
-          <h2 className="mt-4 text-4xl font-bold tracking-[-0.045em] text-white sm:text-5xl">One slash away.</h2>
-          <p className="mt-4 max-w-xl text-lg leading-8 text-zinc-400">
-            Type <span className="font-mono text-foreground">/</span> in any channel to see them all.
-            Here are a few to start with.
-          </p>
-          <ul className="mt-10 flex flex-wrap gap-3">
-            {COMMANDS.map((c) => (
-              <li key={c} className="rounded-xl border border-white/[0.08] bg-white/[0.035] px-4 py-2.5 font-mono text-sm text-zinc-300 transition-all hover:border-white/30 hover:bg-white/[0.06] hover:text-white">
-                {c}
-              </li>
-            ))}
-          </ul>
-          </div>
         </section>
 
         <section id="faq" data-reveal="up" className="mx-auto max-w-3xl scroll-mt-10 px-6 py-28">

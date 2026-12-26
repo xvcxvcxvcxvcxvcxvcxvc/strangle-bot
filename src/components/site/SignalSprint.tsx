@@ -16,20 +16,24 @@ export function SignalSprint() {
   const startedAt = useRef(0);
 
   useEffect(() => {
-    const saved = Number(window.localStorage.getItem("strangle-signal-sprint-best") || 0);
-    setBest(Number.isFinite(saved) ? saved : 0);
+    try {
+      const saved = Number(window.localStorage.getItem("strangle-signal-sprint-best") || 0);
+      setBest(Number.isFinite(saved) && saved >= 0 ? saved : 0);
+    } catch {
+      // The game still works when browser storage is unavailable.
+    }
   }, []);
 
   useEffect(() => {
     if (!playing) return;
     const timer = window.setInterval(() => {
       const remaining = Math.max(0, ROUND_SECONDS - Math.floor((Date.now() - startedAt.current) / 1000));
-      setTimeLeft(remaining);
+      setTimeLeft((current) => (current === remaining ? current : remaining));
       if (remaining <= 0) {
         setPlaying(false);
         setFinished(true);
       }
-    }, 100);
+    }, 200);
     return () => window.clearInterval(timer);
   }, [playing]);
 
@@ -69,7 +73,11 @@ export function SignalSprint() {
     if (!finished) return;
     setBest((current) => {
       const next = Math.max(current, score);
-      window.localStorage.setItem("strangle-signal-sprint-best", String(next));
+      try {
+        window.localStorage.setItem("strangle-signal-sprint-best", String(next));
+      } catch {
+        // Keep the in-memory best even if storage is blocked.
+      }
       return next;
     });
   }, [finished, score]);

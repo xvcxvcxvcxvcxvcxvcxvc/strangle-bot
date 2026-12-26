@@ -69,6 +69,11 @@ export const Route = createFileRoute("/api/chat")({
           }
         }
 
+        const contentLength = Number(request.headers.get("content-length") ?? 0);
+        if (contentLength > 40_000) {
+          return jsonError("That conversation is too large. Please start a shorter chat.", 413);
+        }
+
         let body: unknown;
         try {
           body = await request.json();
@@ -120,6 +125,7 @@ export const Route = createFileRoute("/api/chat")({
               "Lovable-API-Key": apiKey,
               "X-Lovable-AIG-SDK": "strangle-site",
             },
+            signal: AbortSignal.timeout(25_000),
             body: JSON.stringify({
               model: "google/gemini-3.7-flash",
               messages: [{ role: "system", content: SYSTEM_PROMPT }, ...messages],

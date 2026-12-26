@@ -17,7 +17,8 @@ export function SiteSounds() {
         for (let i = 0; i < samples.length; i++) {
           // Short, naturally decaying noise burst — the crisp part of a key switch.
           const decay = 1 - i / samples.length;
-          samples[i] = (Math.random() * 2 - 1) * decay * decay;
+          // Softer, less fizzy noise for a muted creamy switch sound.
+          samples[i] = (Math.random() * 2 - 1) * decay * decay * 0.72;
         }
       }
       if (audio.state === "suspended") void audio.resume();
@@ -36,12 +37,12 @@ export function SiteSounds() {
       const clickGain = audio.createGain();
       source.buffer = noiseBuffer;
       highpass.type = "highpass";
-      highpass.frequency.setValueAtTime(isEnter ? 1050 : 1650, now);
+      highpass.frequency.setValueAtTime(isEnter ? 520 : 720, now);
       lowpass.type = "lowpass";
-      lowpass.frequency.setValueAtTime(isEnter ? 5200 : 7200, now);
+      lowpass.frequency.setValueAtTime(isEnter ? 3400 : 3900, now);
       clickGain.gain.setValueAtTime(isEnter ? 0.0001 : 0.0001, now);
-      clickGain.gain.exponentialRampToValueAtTime(isEnter ? 0.12 : isBackspace ? 0.075 : 0.095, now + 0.0015);
-      clickGain.gain.exponentialRampToValueAtTime(0.0001, now + (isEnter ? 0.038 : 0.024));
+      clickGain.gain.exponentialRampToValueAtTime(isEnter ? 0.075 : isBackspace ? 0.048 : 0.058, now + 0.003);
+      clickGain.gain.exponentialRampToValueAtTime(0.0001, now + (isEnter ? 0.052 : 0.042));
       source.connect(highpass);
       highpass.connect(lowpass);
       lowpass.connect(clickGain);
@@ -53,15 +54,15 @@ export function SiteSounds() {
       const body = audio.createOscillator();
       const bodyGain = audio.createGain();
       body.type = "sine";
-      body.frequency.setValueAtTime(isEnter ? 145 : isBackspace ? 185 : 205 + Math.random() * 28, now);
-      body.frequency.exponentialRampToValueAtTime(isEnter ? 78 : 105, now + 0.032);
+      body.frequency.setValueAtTime(isEnter ? 118 : isBackspace ? 148 : 158 + Math.random() * 18, now);
+      body.frequency.exponentialRampToValueAtTime(isEnter ? 62 : 76, now + 0.055);
       bodyGain.gain.setValueAtTime(0.0001, now);
-      bodyGain.gain.exponentialRampToValueAtTime(isEnter ? 0.025 : 0.014, now + 0.002);
-      bodyGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.036);
+      bodyGain.gain.exponentialRampToValueAtTime(isEnter ? 0.038 : 0.027, now + 0.004);
+      bodyGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.062);
       body.connect(bodyGain);
       bodyGain.connect(audio.destination);
       body.start(now);
-      body.stop(now + 0.04);
+      body.stop(now + 0.066);
     };
 
     const softTone = (frequency: number, endFrequency: number, duration: number, volume: number) => {

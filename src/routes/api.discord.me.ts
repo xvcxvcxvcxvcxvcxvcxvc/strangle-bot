@@ -53,6 +53,7 @@ export const Route = createFileRoute("/api/discord/me")({
               name: guild.name,
               icon: guild.icon,
               botInstalled,
+              inviteUrl: `https://discord.com/oauth2/authorize?client_id=${encodeURIComponent(process.env.DISCORD_CLIENT_ID ?? "")}&permissions=8&scope=bot%20applications.commands&guild_id=${guild.id}&disable_guild_select=true`,
             };
           }));
 

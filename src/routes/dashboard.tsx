@@ -38,6 +38,8 @@ function Dashboard() {
     try {
       const response = await fetch("/api/discord/me", { credentials: "same-origin", cache: "no-store" });
       const result = await response.json() as DashboardData;
+      const authError = new URLSearchParams(window.location.search).get("error");
+      if (!result.authenticated && authError) result.error = authError;
       setData(result);
     } catch {
       setData({ authenticated: false, error: "Couldn't reach Discord. Check your connection and try again." });

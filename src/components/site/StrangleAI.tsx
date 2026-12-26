@@ -40,7 +40,7 @@ export function StrangleAI() {
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: nextMessages.slice(-10) }),
+        body: JSON.stringify({ messages: nextMessages.slice(-16) }),
       });
       const data = await response.json() as { answer?: string; error?: string };
       if (!response.ok || !data.answer) {
@@ -124,7 +124,7 @@ export function StrangleAI() {
                 ref={inputRef}
                 value={input}
                 onChange={(event) => setInput(event.target.value)}
-                maxLength={1500}
+                maxLength={2000}
                 placeholder="Ask about Strangle…"
                 aria-label="Your question"
                 className="min-w-0 flex-1 bg-transparent py-2 text-sm text-white outline-none placeholder:text-zinc-600"

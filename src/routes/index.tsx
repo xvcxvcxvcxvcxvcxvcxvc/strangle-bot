@@ -175,7 +175,7 @@ function Index() {
           <WaveField />
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_50%_0%,rgba(255,255,255,0.10),transparent_52%)]" />
           <div className="relative mx-auto grid min-h-[48rem] max-w-7xl items-center gap-16 px-6 pb-24 pt-36 lg:grid-cols-[1.05fr_0.95fr] lg:pt-40">
-            <div className="mb-8 inline-flex w-fit items-center gap-3 rounded-full border border-white/20 bg-white/[0.07] px-4 py-2.5 shadow-[0_0_40px_rgba(255,255,255,0.08)] backdrop-blur">
+            <div className="relative z-10" data-reveal="left">\n            <div className="hero-badge mb-8 inline-flex w-fit items-center gap-3 rounded-full border border-white/20 bg-white/[0.07] px-4 py-2.5 shadow-[0_0_40px_rgba(255,255,255,0.08)] backdrop-blur">
               <span className="relative">
                 <img
                   src={BOT_AVATAR_URL}

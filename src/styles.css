@@ -304,9 +304,9 @@ a.bg-primary:hover::after { transform: rotate(22deg) translateX(620%); }
   }
 }
 
-/* Use the user's razor reference as the actual pointer image. */
+/* Photographic straight-razor cursor asset. */
 @media (hover: hover) and (pointer: fine) {
   html, body, body * {
-    cursor: url("https://i.pinimg.com/736x/8f/b3/50/8fb350a9ba3b6322d7d3c1fba87c8b52.jpg") 16 16, auto !important;
+    cursor: url("https://www.pngmart.com/files/22/Razor-Blade-PNG-Free-Download.png") 12 12, auto !important;
   }
 }

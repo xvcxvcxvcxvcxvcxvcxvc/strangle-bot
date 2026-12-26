@@ -1,14 +1,28 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Bot, LoaderCircle, MessageCircle, Send, Sparkles, X } from "lucide-react";
+import { Bot, LoaderCircle, MessageCircle, Send, Sparkles, Volume2, VolumeX, X } from "lucide-react";
 import { BOT_AVATAR_URL, BOT_NAME } from "@/lib/site";
 
 type Message = { role: "user" | "assistant"; content: string };
 
 const SUGGESTIONS = [
   "What can Strangle do?",
-  "Show me the commands",
-  "How do I add the bot?",
+  "Help me set up the bot",
+  "Which protection features should I use?",
 ];
+
+function speakText(text: string) {
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) return false;
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(text.replace(/\`{1,3}([^\`]+)\`{1,3}/g, "$1").replace(/[*#_>]/g, ""));
+  utterance.rate = 1;
+  utterance.pitch = 1;
+  const voices = window.speechSynthesis.getVoices();
+  const preferred = voices.find((voice) => voice.lang.startsWith("en") && /natural|google|microsoft/i.test(voice.name))
+    ?? voices.find((voice) => voice.lang.startsWith("en"));
+  if (preferred) utterance.voice = preferred;
+  window.speechSynthesis.speak(utterance);
+  return true;
+}
 
 export function StrangleAI() {
   const [open, setOpen] = useState(false);
@@ -16,6 +30,8 @@ export function StrangleAI() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [voiceEnabled, setVoiceEnabled] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -25,6 +41,16 @@ export function StrangleAI() {
       inputRef.current?.focus();
     }
   }, [open, messages, loading]);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    const sync = () => setSpeaking(window.speechSynthesis.speaking);
+    const timer = window.setInterval(sync, 250);
+    return () => {
+      window.clearInterval(timer);
+      window.speechSynthesis.cancel();
+    };
+  }, []);
 
   async function sendMessage(value: string) {
     const content = value.trim();
@@ -46,7 +72,9 @@ export function StrangleAI() {
       if (!response.ok || !data.answer) {
         throw new Error(data.error || "Something went wrong. Try again.");
       }
-      setMessages((current) => [...current, { role: "assistant", content: data.answer! }]);
+      const answer = data.answer;
+      setMessages((current) => [...current, { role: "assistant", content: answer }]);
+      if (voiceEnabled) speakText(answer);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Couldn't reach Strangle AI. Try again.");
     } finally {
@@ -57,6 +85,16 @@ export function StrangleAI() {
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     void sendMessage(input);
+  }
+
+  function toggleVoice() {
+    if (voiceEnabled) {
+      window.speechSynthesis?.cancel();
+      setVoiceEnabled(false);
+      setSpeaking(false);
+    } else {
+      setVoiceEnabled(true);
+    }
   }
 
   return (
@@ -74,12 +112,17 @@ export function StrangleAI() {
               </div>
               <div>
                 <p className="font-semibold text-white">{BOT_NAME} AI</p>
-                <p className="flex items-center gap-1.5 text-xs text-zinc-400"><Sparkles className="size-3" /> Bot help assistant</p>
+                <p className="flex items-center gap-1.5 text-xs text-zinc-400"><Sparkles className="size-3" /> Here to help</p>
               </div>
             </div>
-            <button type="button" onClick={() => setOpen(false)} aria-label="Close chat" className="rounded-full p-2 text-zinc-400 transition hover:bg-white/10 hover:text-white">
-              <X className="size-5" />
-            </button>
+            <div className="flex items-center gap-1">
+              <button type="button" onClick={toggleVoice} aria-label={voiceEnabled ? "Turn off voice replies" : "Turn on voice replies"} aria-pressed={voiceEnabled} title={voiceEnabled ? "Voice replies on" : "Voice replies off"} className={`rounded-full p-2 transition hover:bg-white/10 ${voiceEnabled ? "text-white" : "text-zinc-500 hover:text-white"}`}>
+                {voiceEnabled ? <Volume2 className="size-5" /> : <VolumeX className="size-5" />}
+              </button>
+              <button type="button" onClick={() => { setOpen(false); window.speechSynthesis?.cancel(); }} aria-label="Close chat" className="rounded-full p-2 text-zinc-400 transition hover:bg-white/10 hover:text-white">
+                <X className="size-5" />
+              </button>
+            </div>
           </div>
 
           <div className="flex-1 space-y-4 overflow-y-auto px-4 py-5">
@@ -88,8 +131,8 @@ export function StrangleAI() {
                 <div className="mx-auto mb-4 flex size-14 items-center justify-center rounded-2xl border border-white/15 bg-white/[0.06] shadow-[0_0_35px_rgba(255,255,255,0.09)]">
                   <Bot className="size-7 text-white" />
                 </div>
-                <h3 className="text-center text-xl font-semibold tracking-tight text-white">Ask me anything.</h3>
-                <p className="mx-auto mt-2 max-w-xs text-center text-sm leading-6 text-zinc-400">I can help you understand Strangle's features, commands, and how to get started.</p>
+                <h3 className="text-center text-xl font-semibold tracking-tight text-white">What's on your mind?</h3>
+                <p className="mx-auto mt-2 max-w-xs text-center text-sm leading-6 text-zinc-400">Ask a question, tell me what you're trying to do, or let me help you figure something out.</p>
                 <div className="mt-7 space-y-2">
                   {SUGGESTIONS.map((suggestion) => (
                     <button key={suggestion} type="button" onClick={() => void sendMessage(suggestion)} className="flex w-full items-center justify-between rounded-xl border border-white/10 bg-white/[0.025] px-4 py-3 text-left text-sm text-zinc-300 transition hover:border-white/25 hover:bg-white/[0.07] hover:text-white">
@@ -104,6 +147,11 @@ export function StrangleAI() {
                   {message.role === "assistant" && <img src={BOT_AVATAR_URL} alt="" className="mt-1 size-7 shrink-0 rounded-lg object-cover" />}
                   <div className={message.role === "user" ? "max-w-[85%] rounded-2xl rounded-br-md bg-white px-4 py-3 text-sm leading-6 text-black" : "max-w-[88%] rounded-2xl rounded-bl-md border border-white/10 bg-white/[0.055] px-4 py-3 text-sm leading-6 text-zinc-200"}>
                     <p className="whitespace-pre-wrap break-words">{message.content}</p>
+                    {message.role === "assistant" && (
+                      <button type="button" onClick={() => { if (speaking) { window.speechSynthesis?.cancel(); setSpeaking(false); } else speakText(message.content); }} aria-label="Read response aloud" title="Read aloud" className="mt-2 inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs text-zinc-500 transition hover:bg-white/10 hover:text-white">
+                        <Volume2 className="size-3.5" /> Read aloud
+                      </button>
+                    )}
                   </div>
                 </div>
               ))
@@ -125,7 +173,7 @@ export function StrangleAI() {
                 value={input}
                 onChange={(event) => setInput(event.target.value)}
                 maxLength={2000}
-                placeholder="Ask about Strangle…"
+                placeholder="Message Strangle AI…"
                 aria-label="Your question"
                 className="min-w-0 flex-1 bg-transparent py-2 text-sm text-white outline-none placeholder:text-zinc-600"
               />
@@ -133,7 +181,7 @@ export function StrangleAI() {
                 <Send className="size-4" />
               </button>
             </div>
-            <p className="mt-2 text-center text-[10px] tracking-wide text-zinc-600">Strangle AI can make mistakes. Check important setup details.</p>
+            <p className="mt-2 text-center text-[10px] tracking-wide text-zinc-600">{voiceEnabled ? "Voice replies are on · " : ""}Strangle AI can make mistakes. Check important setup details.</p>
           </form>
         </section>
       )}

@@ -21,7 +21,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { BOT_NAME, INVITE_URL } from "@/lib/site";
+import { BOT_AVATAR_URL, BOT_NAME, INVITE_URL } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 const TITLE = "Strangle — the Discord bot that runs your server";
@@ -36,7 +36,9 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: TITLE },
       { property: "og:description", content: DESCRIPTION },
       { property: "og:type", content: "website" },
+      { property: "og:image", content: BOT_AVATAR_URL },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: BOT_AVATAR_URL },
     ],
   }),
   component: Index,
@@ -152,7 +154,21 @@ function Index() {
       <main id="top">
         <section className="relative isolate overflow-hidden">
           <WaveField />
-          <div className="relative mx-auto flex min-h-[46rem] max-w-5xl flex-col items-center px-5 pt-44 pb-40 text-center">
+          <div className="relative mx-auto flex min-h-[46rem] max-w-5xl flex-col items-center px-5 pt-36 pb-40 text-center">
+            <div className="mb-8 flex items-center gap-3 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 shadow-2xl shadow-black/20 backdrop-blur">
+              <span className="relative">
+                <img
+                  src={BOT_AVATAR_URL}
+                  alt="Strangle Discord bot profile"
+                  className="size-14 rounded-2xl object-cover ring-1 ring-white/20 shadow-xl shadow-brand/20 sm:size-16"
+                />
+                <span className="absolute -right-1 -bottom-1 size-4 rounded-full border-[3px] border-background bg-emerald-400" />
+              </span>
+              <span className="text-left">
+                <span className="block text-sm font-semibold text-foreground">{BOT_NAME}</span>
+                <span className="block text-xs text-muted-foreground">Discord bot · Ready to join</span>
+              </span>
+            </div>
             <h1 className="text-5xl font-semibold tracking-tighter text-balance sm:text-7xl lg:text-8xl">
               {BOT_NAME.toLowerCase()} keeps your server in line
             </h1>

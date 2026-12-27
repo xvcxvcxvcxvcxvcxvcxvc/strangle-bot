@@ -159,7 +159,7 @@ function Dashboard() {
               <img src={BOT_AVATAR_URL} alt="" className="size-10 rounded-[14px] object-cover ring-1 ring-white/15 transition duration-300 group-hover:scale-105"/>
               <span className="absolute -bottom-1 -right-1 size-2.5 rounded-full border-2 border-[#09090a] bg-emerald-400"/>
             </span>
-            <span className="leading-none"><span className="block text-[15px] font-extrabold tracking-[-0.04em]">{BOT_NAME.toLowerCase()}</span><span className="mt-1.5 block text-[9px] font-bold uppercase tracking-[0.24em] text-zinc-600">Control center</span></span>
+            <span className="text-[15px] font-extrabold leading-none tracking-[-0.04em]">{BOT_NAME.toLowerCase()}</span>
           </a>
           <div className="hidden items-center gap-2 rounded-full border border-white/[0.07] bg-white/[0.025] px-4 py-2 text-[11px] font-medium text-zinc-500 sm:flex">
             <span className="size-1.5 rounded-full bg-emerald-400 shadow-[0_0_10px_rgba(74,222,128,.7)]"/> Discord connection

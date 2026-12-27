@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { InviteButton } from "@/components/site/InviteButton";
 import { SiteSoundToggle } from "@/components/site/SiteSoundToggle";
 import { Wordmark } from "@/components/site/Logo";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { BOT_NAME, SUPPORT_URL } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -64,15 +64,11 @@ export function SiteHeader() {
 
         <div className="col-start-3 flex items-center gap-2">
           <SiteSoundToggle />
-          <Button asChild variant="ghost" size="sm" className="hidden md:inline-flex">
-            <Link to="/dashboard">Dashboard</Link>
-          </Button>
+          <Link to="/dashboard" className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "hidden md:inline-flex")}>Dashboard</Link>
           <InviteButton size="sm" className="hidden sm:inline-flex" />
           <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-            <SheetTrigger asChild>
-              <Button variant="secondary" size="icon-sm" className="md:hidden" aria-label="Open menu">
-                <Menu />
-              </Button>
+            <SheetTrigger className={cn(buttonVariants({ variant: "secondary", size: "icon-sm" }), "md:hidden")} aria-label="Open menu">
+              <Menu />
             </SheetTrigger>
             <SheetContent side="right" className="flex w-[min(20rem,88vw)] flex-col gap-0 border-border bg-surface p-6">
               <SheetTitle className="font-display text-base">Menu</SheetTitle>

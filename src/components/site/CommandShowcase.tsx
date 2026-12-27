@@ -107,23 +107,23 @@ const DEMOS: Demo[] = [
     id: "economy",
     label: "Economy",
     icon: Coins,
-    title: "An economy your members will fight over.",
-    text: "Work shifts, pull heists, buy from the shop and climb the leaderboard. Everyone starts with $1,000.",
-    channel: "casino",
-    description: `Example: a member starts a heist and ${BOT_NAME} opens it for others to join.`,
-    prompt: { name: "mara", time: "Today at 9:15 PM", text: "Start a heist" },
+    title: "An economy that keeps your members coming back.",
+    text: "Work shifts, claim daily rewards, manage wallet and bank balances, and climb the leaderboard.",
+    channel: "economy",
+    description: `Example: a member claims a daily reward and ${BOT_NAME} confirms the payout.`,
+    prompt: { name: "mara", time: "Today at 9:15 PM", text: "/economy daily" },
     replies: [
       {
         time: "Today at 9:15 PM",
-        title: "Heist starting",
-        tone: "warning",
+        title: "Daily reward claimed",
+        tone: "success",
         body: (
           <>
             <p>
-              <b>@mara</b> is hitting the vault. 30 seconds to join.
+              <b>@mara</b> claimed today's reward.
             </p>
-            <p>Crew 3/5 · pot $12,400 · success about 62%</p>
-            <ChatButtons labels={["Join crew", "Tip off the cops"]} />
+            <p>Reward $200 · Next reward available in 24 hours</p>
+            <ChatButtons labels={["View balance", "Open leaderboard"]} />
           </>
         ),
       },

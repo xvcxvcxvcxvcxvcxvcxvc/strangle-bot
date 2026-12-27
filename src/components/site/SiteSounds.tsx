@@ -143,13 +143,15 @@ export function SiteSounds() {
       }
     };
 
-    document.addEventListener("pointerdown", () => void unlockAudio(), { capture: true, passive: true });
+    const onPointerDown = () => void unlockAudio();
+    document.addEventListener("pointerdown", onPointerDown, { capture: true, passive: true });
     document.addEventListener("keydown", onKeyDown, true);
     document.addEventListener("pointerover", onPointerOver, true);
     document.addEventListener("click", onClick, true);
     window.addEventListener(SOUND_EVENT, onSoundSetting);
 
     return () => {
+      document.removeEventListener("pointerdown", onPointerDown, true);
       document.removeEventListener("keydown", onKeyDown, true);
       document.removeEventListener("pointerover", onPointerOver, true);
       document.removeEventListener("click", onClick, true);

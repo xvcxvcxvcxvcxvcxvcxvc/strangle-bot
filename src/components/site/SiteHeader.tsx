@@ -3,6 +3,7 @@ import { ArrowUpRight, Menu } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { InviteButton } from "@/components/site/InviteButton";
+import { SiteSoundToggle } from "@/components/site/SiteSoundToggle";
 import { Wordmark } from "@/components/site/Logo";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -62,6 +63,7 @@ export function SiteHeader() {
         </nav>
 
         <div className="col-start-3 flex items-center gap-2">
+          <SiteSoundToggle />
           <Button asChild variant="ghost" size="sm" className="hidden md:inline-flex">
             <Link to="/dashboard">Dashboard</Link>
           </Button>

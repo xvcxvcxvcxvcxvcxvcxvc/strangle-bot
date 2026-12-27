@@ -49,7 +49,7 @@ function PremiumCheckout() {
   }
 
   return (
-    <main className="min-h-screen bg-[#080809] px-5 py-8 text-white sm:px-8 sm:py-12">
+    <main className="strangle-premium min-h-screen bg-[#080809] px-5 py-8 text-white sm:px-8 sm:py-12">
       <div className="mx-auto max-w-5xl">
         <a href="/" className="inline-flex items-center gap-2 text-xs font-semibold text-zinc-500 transition hover:text-white"><ArrowLeft size={14}/> Back to Strangle</a>
         <div className="mt-12 grid gap-6 lg:grid-cols-[1fr_0.9fr]">

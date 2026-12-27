@@ -67,7 +67,7 @@ export function SiteHeader() {
           <Button asChild variant="ghost" size="sm" className="hidden md:inline-flex">
             <Link to="/dashboard">Dashboard</Link>
           </Button>
-          <InviteButton size="sm" />
+          <InviteButton size="sm" className="hidden sm:inline-flex" />
           <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
             <SheetTrigger asChild>
               <Button variant="secondary" size="icon-sm" className="md:hidden" aria-label="Open menu">

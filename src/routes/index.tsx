@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   Activity, ArrowRight, Bell, Check, Gamepad2, Gavel, Headphones,
-  LifeBuoy, Mic, Music2, ScrollText, ShieldCheck, ShieldAlert,
+  LifeBuoy, Mic, Music2, ScrollText, ShieldCheck,
   Sparkles, Tags, Ticket, Users, Zap, type LucideIcon,
 } from "lucide-react";
 import { useState, type CSSProperties } from "react";

@@ -10,33 +10,167 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as PremiumRouteImport } from './routes/premium'
+import { Route as ApiChatRouteImport } from './routes/api.chat'
+import { Route as ApiBitcoinMonitorRouteImport } from './routes/api.bitcoin.monitor'
+import { Route as ApiDiscordCallbackRouteImport } from './routes/api.discord.callback'
+import { Route as ApiDiscordCommandsRouteImport } from './routes/api.discord.commands'
+import { Route as ApiDiscordLoginRouteImport } from './routes/api.discord.login'
+import { Route as ApiDiscordLogoutRouteImport } from './routes/api.discord.logout'
+import { Route as ApiDiscordMeRouteImport } from './routes/api.discord.me'
+import { Route as ApiDiscordUserLookupRouteImport } from './routes/api.discord.user-lookup'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DashboardRoute = DashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PremiumRoute = PremiumRouteImport.update({
+  id: '/premium',
+  path: '/premium',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiChatRoute = ApiChatRouteImport.update({
+  id: '/api/chat',
+  path: '/api/chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiBitcoinMonitorRoute = ApiBitcoinMonitorRouteImport.update({
+  id: '/api/bitcoin/monitor',
+  path: '/api/bitcoin/monitor',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiDiscordCallbackRoute = ApiDiscordCallbackRouteImport.update({
+  id: '/api/discord/callback',
+  path: '/api/discord/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiDiscordCommandsRoute = ApiDiscordCommandsRouteImport.update({
+  id: '/api/discord/commands',
+  path: '/api/discord/commands',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiDiscordLoginRoute = ApiDiscordLoginRouteImport.update({
+  id: '/api/discord/login',
+  path: '/api/discord/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiDiscordLogoutRoute = ApiDiscordLogoutRouteImport.update({
+  id: '/api/discord/logout',
+  path: '/api/discord/logout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiDiscordMeRoute = ApiDiscordMeRouteImport.update({
+  id: '/api/discord/me',
+  path: '/api/discord/me',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiDiscordUserLookupRoute = ApiDiscordUserLookupRouteImport.update({
+  id: '/api/discord/user-lookup',
+  path: '/api/discord/user-lookup',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/dashboard': typeof DashboardRoute
+  '/premium': typeof PremiumRoute
+  '/api/chat': typeof ApiChatRoute
+  '/api/bitcoin/monitor': typeof ApiBitcoinMonitorRoute
+  '/api/discord/callback': typeof ApiDiscordCallbackRoute
+  '/api/discord/commands': typeof ApiDiscordCommandsRoute
+  '/api/discord/login': typeof ApiDiscordLoginRoute
+  '/api/discord/logout': typeof ApiDiscordLogoutRoute
+  '/api/discord/me': typeof ApiDiscordMeRoute
+  '/api/discord/user-lookup': typeof ApiDiscordUserLookupRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/dashboard': typeof DashboardRoute
+  '/premium': typeof PremiumRoute
+  '/api/chat': typeof ApiChatRoute
+  '/api/bitcoin/monitor': typeof ApiBitcoinMonitorRoute
+  '/api/discord/callback': typeof ApiDiscordCallbackRoute
+  '/api/discord/commands': typeof ApiDiscordCommandsRoute
+  '/api/discord/login': typeof ApiDiscordLoginRoute
+  '/api/discord/logout': typeof ApiDiscordLogoutRoute
+  '/api/discord/me': typeof ApiDiscordMeRoute
+  '/api/discord/user-lookup': typeof ApiDiscordUserLookupRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/dashboard': typeof DashboardRoute
+  '/premium': typeof PremiumRoute
+  '/api/chat': typeof ApiChatRoute
+  '/api/bitcoin/monitor': typeof ApiBitcoinMonitorRoute
+  '/api/discord/callback': typeof ApiDiscordCallbackRoute
+  '/api/discord/commands': typeof ApiDiscordCommandsRoute
+  '/api/discord/login': typeof ApiDiscordLoginRoute
+  '/api/discord/logout': typeof ApiDiscordLogoutRoute
+  '/api/discord/me': typeof ApiDiscordMeRoute
+  '/api/discord/user-lookup': typeof ApiDiscordUserLookupRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/dashboard'
+    | '/premium'
+    | '/api/chat'
+    | '/api/bitcoin/monitor'
+    | '/api/discord/callback'
+    | '/api/discord/commands'
+    | '/api/discord/login'
+    | '/api/discord/logout'
+    | '/api/discord/me'
+    | '/api/discord/user-lookup'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/dashboard'
+    | '/premium'
+    | '/api/chat'
+    | '/api/bitcoin/monitor'
+    | '/api/discord/callback'
+    | '/api/discord/commands'
+    | '/api/discord/login'
+    | '/api/discord/logout'
+    | '/api/discord/me'
+    | '/api/discord/user-lookup'
+  id:
+    | '__root__'
+    | '/'
+    | '/dashboard'
+    | '/premium'
+    | '/api/chat'
+    | '/api/bitcoin/monitor'
+    | '/api/discord/callback'
+    | '/api/discord/commands'
+    | '/api/discord/login'
+    | '/api/discord/logout'
+    | '/api/discord/me'
+    | '/api/discord/user-lookup'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  DashboardRoute: typeof DashboardRoute
+  PremiumRoute: typeof PremiumRoute
+  ApiChatRoute: typeof ApiChatRoute
+  ApiBitcoinMonitorRoute: typeof ApiBitcoinMonitorRoute
+  ApiDiscordCallbackRoute: typeof ApiDiscordCallbackRoute
+  ApiDiscordCommandsRoute: typeof ApiDiscordCommandsRoute
+  ApiDiscordLoginRoute: typeof ApiDiscordLoginRoute
+  ApiDiscordLogoutRoute: typeof ApiDiscordLogoutRoute
+  ApiDiscordMeRoute: typeof ApiDiscordMeRoute
+  ApiDiscordUserLookupRoute: typeof ApiDiscordUserLookupRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +182,91 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dashboard': {
+      id: '/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/premium': {
+      id: '/premium'
+      path: '/premium'
+      fullPath: '/premium'
+      preLoaderRoute: typeof PremiumRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/chat': {
+      id: '/api/chat'
+      path: '/api/chat'
+      fullPath: '/api/chat'
+      preLoaderRoute: typeof ApiChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/bitcoin/monitor': {
+      id: '/api/bitcoin/monitor'
+      path: '/api/bitcoin/monitor'
+      fullPath: '/api/bitcoin/monitor'
+      preLoaderRoute: typeof ApiBitcoinMonitorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/discord/callback': {
+      id: '/api/discord/callback'
+      path: '/api/discord/callback'
+      fullPath: '/api/discord/callback'
+      preLoaderRoute: typeof ApiDiscordCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/discord/commands': {
+      id: '/api/discord/commands'
+      path: '/api/discord/commands'
+      fullPath: '/api/discord/commands'
+      preLoaderRoute: typeof ApiDiscordCommandsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/discord/login': {
+      id: '/api/discord/login'
+      path: '/api/discord/login'
+      fullPath: '/api/discord/login'
+      preLoaderRoute: typeof ApiDiscordLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/discord/logout': {
+      id: '/api/discord/logout'
+      path: '/api/discord/logout'
+      fullPath: '/api/discord/logout'
+      preLoaderRoute: typeof ApiDiscordLogoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/discord/me': {
+      id: '/api/discord/me'
+      path: '/api/discord/me'
+      fullPath: '/api/discord/me'
+      preLoaderRoute: typeof ApiDiscordMeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/discord/user-lookup': {
+      id: '/api/discord/user-lookup'
+      path: '/api/discord/user-lookup'
+      fullPath: '/api/discord/user-lookup'
+      preLoaderRoute: typeof ApiDiscordUserLookupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  DashboardRoute: DashboardRoute,
+  PremiumRoute: PremiumRoute,
+  ApiChatRoute: ApiChatRoute,
+  ApiBitcoinMonitorRoute: ApiBitcoinMonitorRoute,
+  ApiDiscordCallbackRoute: ApiDiscordCallbackRoute,
+  ApiDiscordCommandsRoute: ApiDiscordCommandsRoute,
+  ApiDiscordLoginRoute: ApiDiscordLoginRoute,
+  ApiDiscordLogoutRoute: ApiDiscordLogoutRoute,
+  ApiDiscordMeRoute: ApiDiscordMeRoute,
+  ApiDiscordUserLookupRoute: ApiDiscordUserLookupRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

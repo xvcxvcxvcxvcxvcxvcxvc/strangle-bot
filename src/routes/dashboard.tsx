@@ -50,6 +50,19 @@ function Dashboard() {
   const [commandQuery, setCommandQuery] = useState("");
   const [selectedCommand, setSelectedCommand] = useState<SlashCommand | null>(null);
 
+  const [executionSubcommand, setExecutionSubcommand] = useState("");
+  const [executionSubcommandGroup, setExecutionSubcommandGroup] = useState("");
+  const [executionValues, setExecutionValues] = useState<Record<string, string | number | boolean>>({});
+  const [executionChannelId, setExecutionChannelId] = useState("");
+  const [executionLoading, setExecutionLoading] = useState(false);
+  const [executionError, setExecutionError] = useState("");
+  const [executionResult, setExecutionResult] = useState<{
+    command?: string;
+    result?: { content?: string; embeds?: { title?: string; description?: string; fields?: { name?: string; value?: string }[] }[] };
+    note?: string;
+  } | null>(null);
+
+
   async function lookupDiscordUser(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setLookupLoading(true);
@@ -70,6 +83,78 @@ function Dashboard() {
   }
 
   function copyValue(value: string) { void navigator.clipboard?.writeText(value); }
+
+  function chooseCommand(command: SlashCommand) {
+    setSelectedCommand(command);
+    const group = command.options?.find((option) => option.type === 2);
+    const direct = command.options?.find((option) => option.type === 1);
+    const first = group?.options?.find((option) => option.type === 1);
+    setExecutionSubcommandGroup(group?.name || "");
+    setExecutionSubcommand(first?.name || direct?.name || "");
+    setExecutionValues({});
+    setExecutionChannelId("");
+    setExecutionError("");
+    setExecutionResult(null);
+  }
+
+  const selectedGroupDefinition = selectedCommand?.options?.find((option) => option.type === 2 && option.name === executionSubcommandGroup);
+  const selectedSubcommandDefinition = selectedGroupDefinition?.options?.find((option) => option.type === 1 && option.name === executionSubcommand)
+    || selectedCommand?.options?.find((option) => option.type === 1 && option.name === executionSubcommand);
+  const executionOptionDefinitions = selectedSubcommandDefinition?.options
+    || (selectedCommand?.options || []).filter((option) => option.type !== 1 && option.type !== 2);
+
+  function updateExecutionValue(name: string, value: string | number | boolean) {
+    setExecutionValues((current) => ({ ...current, [name]: value }));
+  }
+
+  function renderExecutionInput(option: SlashOption) {
+    const value = executionValues[option.name];
+    const baseClass = "mt-2 h-10 w-full rounded-xl border border-white/[0.09] bg-black/30 px-3 text-[11px] text-zinc-100 outline-none placeholder:text-zinc-700 focus:border-white/25";
+    if (option.type === 11) {
+      return <p className="mt-2 text-[9px] text-amber-300/80">Attachment options need to be run in Discord for now.</p>;
+    }
+    if (option.choices?.length) {
+      return <select className={baseClass} value={value === undefined ? "" : String(value)} onChange={(event) => updateExecutionValue(option.name, option.type === 4 || option.type === 10 ? Number(event.target.value) : event.target.value)}><option value="">Choose {option.name}…</option>{option.choices.map((choice) => <option key={String(choice.value)} value={String(choice.value)}>{choice.name}</option>)}</select>;
+    }
+    if (option.type === 5) {
+      return <select className={baseClass} value={value === undefined ? "" : String(value)} onChange={(event) => updateExecutionValue(option.name, event.target.value === "true")}><option value="">Choose…</option><option value="true">Enabled / Yes</option><option value="false">Disabled / No</option></select>;
+    }
+    const entityPlaceholder = option.type === 6 ? "Discord user ID" : option.type === 7 ? "Discord channel ID" : option.type === 8 ? "Discord role ID" : option.type === 9 ? "User or role ID" : "";
+    return <input className={baseClass} type={option.type === 4 || option.type === 10 ? "number" : "text"} min={option.min_value} max={option.max_value} minLength={option.min_length} maxLength={option.max_length} placeholder={entityPlaceholder || (option.type === 4 || option.type === 10 ? "Enter a number" : "Enter " + option.name)} value={value === undefined ? "" : String(value)} onChange={(event) => updateExecutionValue(option.name, option.type === 4 || option.type === 10 ? (event.target.value === "" ? "" : Number(event.target.value)) : event.target.value)} />;
+  }
+
+  async function executeSelectedCommand(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!activeGuild || !selectedCommand) return;
+    setExecutionLoading(true);
+    setExecutionError("");
+    setExecutionResult(null);
+    try {
+      const response = await fetch("/api/discord/execute", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          guildId: activeGuild.id,
+          commandName: selectedCommand.name,
+          channelId: executionChannelId.trim() || undefined,
+          options: {
+            subcommand: executionSubcommand || undefined,
+            subcommandGroup: executionSubcommandGroup || undefined,
+            values: executionValues,
+          },
+        }),
+      });
+      const result = await response.json() as { error?: string; command?: string; result?: { content?: string; embeds?: { title?: string; description?: string; fields?: { name?: string; value?: string }[] }[] }; note?: string };
+      if (!response.ok) throw new Error(result.error || "The command could not be executed.");
+      setExecutionResult(result);
+    } catch (error) {
+      setExecutionError(error instanceof Error ? error.message : "The command could not be executed.");
+    } finally {
+      setExecutionLoading(false);
+    }
+  }
+
 
   async function selectServer(guild: Guild) {
     setActiveGuild(guild);
@@ -302,17 +387,26 @@ function Dashboard() {
                       <div className="mb-3 flex items-center justify-between px-1"><span className="text-[9px] font-bold uppercase tracking-[.18em] text-zinc-600">Registered commands</span><span className="text-[9px] tabular-nums text-zinc-500">{commands.length}</span></div>
                       {commandsLoading ? <div className="space-y-2">{[1,2,3,4,5].map((n)=><div key={n} className="h-12 animate-pulse rounded-xl bg-white/[0.035]"/>)}</div>
                       : commandsError ? <div role="alert" className="rounded-xl border border-white/[0.08] bg-white/[0.03] p-4 text-[10px] leading-5 text-zinc-400">{commandsError}<button onClick={()=>void selectServer(activeGuild)} className="mt-3 flex items-center gap-2 font-semibold text-white"><RefreshCw size={12}/> Try again</button></div>
-                      : visibleCommands.length ? <div className="max-h-[440px] space-y-1 overflow-y-auto pr-1">{visibleCommands.map((command)=><button key={command.id} onClick={()=>setSelectedCommand(command)} className={`w-full rounded-xl border px-3 py-3 text-left transition ${selectedCommand?.id===command.id?"border-white/20 bg-white/[0.075]":"border-transparent hover:border-white/[0.07] hover:bg-white/[0.035]"}`}><div className="flex items-center justify-between gap-2"><code className="text-[11px] font-semibold text-zinc-200">/{command.name}</code><ArrowUpRight size={12} className="text-zinc-600"/></div><p className="mt-1 line-clamp-2 text-[9px] leading-4 text-zinc-600">{command.description || "No description provided."}</p></button>)}</div>
+                      : visibleCommands.length ? <div className="max-h-[440px] space-y-1 overflow-y-auto pr-1">{visibleCommands.map((command)=><button key={command.id} onClick={()=>chooseCommand(command)} className={`w-full rounded-xl border px-3 py-3 text-left transition ${selectedCommand?.id===command.id?"border-white/20 bg-white/[0.075]":"border-transparent hover:border-white/[0.07] hover:bg-white/[0.035]"}`}><div className="flex items-center justify-between gap-2"><code className="text-[11px] font-semibold text-zinc-200">/{command.name}</code><ArrowUpRight size={12} className="text-zinc-600"/></div><p className="mt-1 line-clamp-2 text-[9px] leading-4 text-zinc-600">{command.description || "No description provided."}</p></button>)}</div>
                       : <p className="rounded-xl border border-dashed border-white/[0.08] p-5 text-center text-[10px] text-zinc-600">{commands.length ? "No commands match that search." : "No registered application commands were returned by Discord."}</p>}
                     </div>
                     <div className="p-5 sm:p-6">
                       {selectedCommand ? <div>
                         <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="mb-2 text-[9px] font-bold uppercase tracking-[.18em] text-zinc-600">Command details</p><h3 className="font-mono text-xl font-bold text-white">/{selectedCommand.name}</h3></div><span className="rounded-full border border-white/[0.09] px-2.5 py-1 text-[8px] text-zinc-500">{selectedCommand.nsfw?"Age-restricted":"Slash command"}</span></div>
                         <p className="mt-3 text-[11px] leading-6 text-zinc-400">{selectedCommand.description || "No description provided."}</p>
-                        <div className="mt-5 flex flex-wrap gap-2"><button onClick={()=>copyValue(`/${selectedCommand.name}`)} className="inline-flex items-center gap-2 rounded-xl bg-white px-3.5 py-2.5 text-[10px] font-extrabold text-black transition hover:bg-zinc-200"><Copy size={12}/> Copy command name</button><a href={`https://discord.com/channels/${activeGuild.id}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-white/[0.1] px-3.5 py-2.5 text-[10px] font-semibold text-zinc-300 transition hover:bg-white/[0.05]"><ExternalLink size={12}/> Open Discord</a></div>
-                        <div className="mt-6 border-t border-white/[0.07] pt-5"><h4 className="mb-2 text-[9px] font-bold uppercase tracking-[.18em] text-zinc-600">Options and arguments</h4>{selectedCommand.options?.length ? <div className="divide-y divide-white/[0.05]">{renderOptions(selectedCommand.options)}</div> : <p className="text-[10px] text-zinc-600">This command has no additional options.</p>}</div>
-                        <p className="mt-5 rounded-xl border border-white/[0.06] bg-black/20 p-3 text-[9px] leading-5 text-zinc-600">Discord only accepts slash-command interactions from its own client. Use the command picker in Discord to run this command; this dashboard reads the live registered command list and does not fake or bypass Discord interactions.</p>
-                      </div> : <div className="flex h-full min-h-[300px] flex-col items-center justify-center text-center"><div className="grid size-12 place-items-center rounded-2xl border border-white/[0.08] bg-white/[0.035]"><Command size={18} className="text-zinc-500"/></div><h3 className="mt-4 text-sm font-bold text-zinc-300">Select a command</h3><p className="mt-2 max-w-xs text-[10px] leading-5 text-zinc-600">Its description, required options, choices, and argument types will appear here.</p></div>}
+                        <div className="mt-5 flex flex-wrap gap-2"><button onClick={()=>copyValue("/"+selectedCommand.name)} className="inline-flex items-center gap-2 rounded-xl bg-white px-3.5 py-2.5 text-[10px] font-extrabold text-black transition hover:bg-zinc-200"><Copy size={12}/> Copy command name</button><a href={"https://discord.com/channels/"+activeGuild.id} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-white/[0.1] px-3.5 py-2.5 text-[10px] font-semibold text-zinc-300 transition hover:bg-white/[0.05]"><ExternalLink size={12}/> Open Discord</a></div>
+                        <form onSubmit={executeSelectedCommand} className="mt-6 space-y-4 border-t border-white/[0.07] pt-5">
+                          <div><h4 className="text-[9px] font-bold uppercase tracking-[.18em] text-zinc-500">Run command in this server</h4><p className="mt-1 text-[10px] leading-5 text-zinc-600">Strangle will run the same command handler used by Discord, with your server permissions checked again.</p></div>
+                          {selectedCommand.options?.some((option)=>option.type===2) && <label className="block text-[10px] text-zinc-400">Command group<select className="mt-2 h-10 w-full rounded-xl border border-white/[0.09] bg-black/30 px-3 text-[11px] text-white" value={executionSubcommandGroup} onChange={(event)=>{const group=selectedCommand.options?.find((option)=>option.type===2&&option.name===event.target.value);setExecutionSubcommandGroup(event.target.value);setExecutionSubcommand(group?.options?.find((option)=>option.type===1)?.name||"");setExecutionValues({});}}>{selectedCommand.options?.filter((option)=>option.type===2).map((option)=><option key={option.name} value={option.name}>{option.name}</option>)}</select></label>}
+                          {selectedCommand.options?.some((option)=>option.type===1||option.type===2) && <label className="block text-[10px] text-zinc-400">Subcommand<select className="mt-2 h-10 w-full rounded-xl border border-white/[0.09] bg-black/30 px-3 text-[11px] text-white" value={executionSubcommand} onChange={(event)=>{setExecutionSubcommand(event.target.value);setExecutionValues({});}}>{(selectedGroupDefinition?.options||selectedCommand.options?.filter((option)=>option.type===1)||[]).map((option)=><option key={option.name} value={option.name}>{option.name}</option>)}</select></label>}
+                          {executionOptionDefinitions.length>0 ? <div className="grid gap-3 sm:grid-cols-2">{executionOptionDefinitions.map((option)=><label key={option.name} className="block min-w-0 text-[10px] text-zinc-400"><span className="flex items-center gap-2">{option.name}{option.required&&<span className="text-[8px] font-bold uppercase text-amber-300">Required</span>}</span>{option.description&&<span className="mt-1 block text-[9px] leading-4 text-zinc-600">{option.description}</span>}{renderExecutionInput(option)}</label>)}</div>:<p className="rounded-xl border border-dashed border-white/[0.08] p-4 text-[10px] text-zinc-500">This command has no additional options.</p>}
+                          <label className="block text-[10px] text-zinc-400">Send the command response to channel (optional)<input className="mt-2 h-10 w-full rounded-xl border border-white/[0.09] bg-black/30 px-3 text-[11px] text-white outline-none placeholder:text-zinc-700 focus:border-white/25" value={executionChannelId} onChange={(event)=>setExecutionChannelId(event.target.value)} placeholder="Channel ID — leave blank to use the server's system channel"/></label>
+                          {executionError&&<p role="alert" className="rounded-xl border border-red-400/20 bg-red-400/[0.06] p-3 text-[10px] leading-5 text-red-200">{executionError}</p>}
+                          <button type="submit" disabled={executionLoading} className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-3 text-[10px] font-extrabold text-black transition hover:bg-zinc-200 disabled:cursor-wait disabled:opacity-50">{executionLoading?<RefreshCw size={12} className="animate-spin"/>:<Command size={12}/>} {executionLoading?"Running command…":"Execute command"}</button>
+                        </form>
+                        {executionResult&&<div className="mt-4 rounded-2xl border border-emerald-400/15 bg-emerald-400/[0.045] p-4"><p className="text-[9px] font-bold uppercase tracking-[.18em] text-emerald-300">Command executed</p><p className="mt-1 text-[10px] text-zinc-300">{executionResult.command}</p>{executionResult.result?.content&&<p className="mt-3 whitespace-pre-wrap text-[11px] leading-5 text-zinc-200">{executionResult.result.content}</p>}{executionResult.result?.embeds?.map((embed,index)=><div key={index} className="mt-3 rounded-xl border border-white/[0.08] bg-black/20 p-3">{embed.title&&<p className="text-[11px] font-bold text-white">{embed.title}</p>}{embed.description&&<p className="mt-2 whitespace-pre-wrap text-[10px] leading-5 text-zinc-300">{embed.description}</p>}{embed.fields?.map((field,fieldIndex)=><div key={fieldIndex} className="mt-2"><p className="text-[9px] font-bold text-zinc-400">{field.name}</p><p className="mt-1 whitespace-pre-wrap text-[10px] text-zinc-300">{field.value}</p></div>)}</div>)}{executionResult.note&&<p className="mt-2 text-[9px] leading-5 text-zinc-500">{executionResult.note}</p>}</div>}
+                        <div className="mt-5 border-t border-white/[0.07] pt-5"><h4 className="mb-2 text-[9px] font-bold uppercase tracking-[.18em] text-zinc-600">Registered command schema</h4>{selectedCommand.options?.length?<div className="divide-y divide-white/[0.05]">{renderOptions(selectedCommand.options)}</div>:<p className="text-[10px] text-zinc-600">No options.</p>}</div>
+                        </div> : <div className="flex h-full min-h-[300px] flex-col items-center justify-center text-center"><div className="grid size-12 place-items-center rounded-2xl border border-white/[0.08] bg-white/[0.035]"><Command size={18} className="text-zinc-500"/></div><h3 className="mt-4 text-sm font-bold text-zinc-300">Select a command</h3><p className="mt-2 max-w-xs text-[10px] leading-5 text-zinc-600">Its description, required options, choices, and argument types will appear here.</p></div>}
                     </div>
                   </div>
                 )}

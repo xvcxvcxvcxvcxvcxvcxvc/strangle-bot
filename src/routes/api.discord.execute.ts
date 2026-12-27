@@ -52,8 +52,8 @@ export const Route = createFileRoute("/api/discord/execute")({
         }
 
         try {
-          const guildResponse = await fetch(\`\${DISCORD_API}/users/@me/guilds?with_counts=false\`, {
-            headers: { Authorization: \`Bearer \${session.accessToken}\` },
+          const guildResponse = await fetch(`${DISCORD_API}/users/@me/guilds?with_counts=false`, {
+            headers: { Authorization: `Bearer ${session.accessToken}` },
             signal: AbortSignal.timeout(10000),
           });
           if (guildResponse.status === 401) return Response.json({ error: "Your Discord session expired. Sign in again." }, { status: 401, headers: noStore });
@@ -67,7 +67,7 @@ export const Route = createFileRoute("/api/discord/execute")({
           const response = await fetch(apiUrl, {
             method: "POST",
             headers: {
-              Authorization: \`Bearer \${dashboardSecret}\`,
+              Authorization: `Bearer ${dashboardSecret}`,
               "Content-Type": "application/json",
             },
             body: JSON.stringify({

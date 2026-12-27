@@ -118,7 +118,7 @@ export const Route = createFileRoute("/api/chat")({
           return jsonError("Please send a new question first.", 400);
         }
 
-        const apiKey = process.env.LOVABLE_API_KEY;
+        const apiKey = process.env["LOVABLE_API_KEY"];
         if (!apiKey) {
           return jsonError("Strangle AI is not connected yet. The site owner needs to enable Lovable AI for this project.", 503);
         }

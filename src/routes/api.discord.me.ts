@@ -36,7 +36,7 @@ export const Route = createFileRoute("/api/discord/me")({
           const allGuilds = await response.json() as DiscordGuild[];
           const adminGuilds = allGuilds.filter((guild) => guild.owner || (BigInt(guild.permissions) & 8n) === 8n);
 
-          const botToken = process.env.DISCORD_BOT_TOKEN;
+          const botToken = process.env["DISCORD_BOT_TOKEN"];
           const guilds = await Promise.all(adminGuilds.map(async (guild) => {
             let botInstalled: boolean | null = null;
             if (botToken) {
@@ -54,7 +54,7 @@ export const Route = createFileRoute("/api/discord/me")({
               name: guild.name,
               icon: guild.icon,
               botInstalled,
-              inviteUrl: `https://discord.com/oauth2/authorize?client_id=${encodeURIComponent(process.env.DISCORD_CLIENT_ID || BOT_CLIENT_ID)}&permissions=8&integration_type=0&scope=applications.commands%20bot&guild_id=${guild.id}&disable_guild_select=true`,
+              inviteUrl: `https://discord.com/oauth2/authorize?client_id=${encodeURIComponent(process.env["DISCORD_CLIENT_ID"] || BOT_CLIENT_ID)}&permissions=8&integration_type=0&scope=applications.commands%20bot&guild_id=${guild.id}&disable_guild_select=true`,
             };
           }));
 

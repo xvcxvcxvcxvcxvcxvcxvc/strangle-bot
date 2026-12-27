@@ -1,6 +1,10 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Bot, LoaderCircle, MessageCircle, Send, Sparkles, Volume2, VolumeX, X } from "lucide-react";
-import { BOT_AVATAR_URL, BOT_NAME } from "@/lib/site";
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
+import { ArrowUp, MessageCircle, RotateCcw, SquarePen, Volume2, VolumeX, X } from "lucide-react";
+
+import { LogoMark } from "@/components/site/Logo";
+import { Button } from "@/components/ui/button";
+import { BOT_NAME } from "@/lib/site";
+import { cn } from "@/lib/utils";
 
 type Message = { role: "user" | "assistant"; content: string };
 
@@ -42,7 +46,7 @@ function chooseEnglishVoice(voices: SpeechSynthesisVoice[]) {
   return english.sort((a, b) => score(b) - score(a))[0];
 }
 
-function speakText(text: string) {
+function speakText(text: string, onEnd?: () => void) {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) return false;
   const spokenText = cleanSpeechText(text);
   if (!spokenText) return false;
@@ -58,6 +62,10 @@ function speakText(text: string) {
     utterance.rate = 0.94;
     utterance.pitch = 1.02;
     utterance.volume = 1;
+    if (onEnd) {
+      utterance.onend = onEnd;
+      utterance.onerror = onEnd;
+    }
     synthesis.speak(utterance);
   };
 
@@ -69,57 +77,155 @@ function speakText(text: string) {
   return true;
 }
 
-export function StrangleAI() {
-  const [open, setOpen] = useState(false);
+const INLINE = /(`[^`\n]+`|\*\*[^*\n]+\*\*|\[[^\]\n]+\]\(https?:\/\/[^)\s]+\)|https?:\/\/[^\s)]+)/g;
+const linkClass = "font-medium text-foreground underline decoration-border-strong underline-offset-4 transition-colors hover:decoration-foreground";
+
+/** Renders the small set of formatting the helper uses: code, bold and links. */
+function renderInline(text: string): ReactNode[] {
+  return text.split(INLINE).map((part, index) => {
+    if (!part) return null;
+    if (part.startsWith("`") && part.endsWith("`") && part.length > 2) {
+      return (
+        <code key={index} className="rounded bg-elevated px-1.5 py-0.5 font-mono text-[0.85em] text-foreground">
+          {part.slice(1, -1)}
+        </code>
+      );
+    }
+    if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+      return (
+        <strong key={index} className="font-semibold text-foreground">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    const markdownLink = /^\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)$/.exec(part);
+    if (markdownLink) {
+      return (
+        <a key={index} href={markdownLink[2]} target="_blank" rel="noreferrer" className={linkClass}>
+          {markdownLink[1]}
+        </a>
+      );
+    }
+    if (/^https?:\/\//.test(part)) {
+      return (
+        <a key={index} href={part} target="_blank" rel="noreferrer" className={cn(linkClass, "break-all")}>
+          {part}
+        </a>
+      );
+    }
+    return part;
+  });
+}
+
+function FormattedAnswer({ text }: { text: string }) {
+  const blocks: ReactNode[] = [];
+  let list: { ordered: boolean; items: string[] } | null = null;
+  let paragraph: string[] = [];
+
+  const flush = () => {
+    if (paragraph.length) {
+      blocks.push(<p key={blocks.length}>{renderInline(paragraph.join(" "))}</p>);
+      paragraph = [];
+    }
+    if (list) {
+      const Tag = list.ordered ? "ol" : "ul";
+      blocks.push(
+        <Tag key={blocks.length} className={cn("space-y-1.5 pl-5", list.ordered ? "list-decimal" : "list-disc")}>
+          {list.items.map((item, index) => (
+            <li key={index} className="pl-1 marker:text-subtle">
+              {renderInline(item)}
+            </li>
+          ))}
+        </Tag>,
+      );
+      list = null;
+    }
+  };
+
+  for (const raw of text.split("\n")) {
+    const line = raw.trim();
+    const bullet = /^[-*+]\s+(.*)$/.exec(line);
+    const numbered = /^\d+[.)]\s+(.*)$/.exec(line);
+    const heading = /^#{1,6}\s+(.*)$/.exec(line);
+    if (!line) flush();
+    else if (bullet || numbered) {
+      const ordered = Boolean(numbered);
+      if (paragraph.length || (list && list.ordered !== ordered)) flush();
+      list ??= { ordered, items: [] };
+      list.items.push((bullet?.[1] ?? numbered?.[1]) ?? "");
+    } else if (heading) {
+      flush();
+      blocks.push(
+        <p key={blocks.length} className="font-semibold text-foreground">
+          {renderInline(heading[1] ?? "")}
+        </p>,
+      );
+    } else {
+      if (list) flush();
+      paragraph.push(line);
+    }
+  }
+  flush();
+  return <div className="space-y-3 break-words">{blocks}</div>;
+}
+
+export function StrangleAI({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [voiceEnabled, setVoiceEnabled] = useState(false);
-  const [speaking, setSpeaking] = useState(false);
+  const [speakingIndex, setSpeakingIndex] = useState<number | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const launcherRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    if (open) {
-      bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-      inputRef.current?.focus();
+    if (!open) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    bottomRef.current?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "end" });
+  }, [open, messages, loading, error]);
+
+  useEffect(() => {
+    if (open) inputRef.current?.focus();
+  }, [open]);
+
+  // Stop any speech when the page goes away.
+  useEffect(() => () => window.speechSynthesis?.cancel(), []);
+
+  function stopSpeaking() {
+    window.speechSynthesis?.cancel();
+    setSpeakingIndex(null);
+  }
+
+  function speak(index: number, text: string) {
+    if (speakText(text, () => setSpeakingIndex((current) => (current === index ? null : current)))) {
+      setSpeakingIndex(index);
     }
-  }, [open, messages, loading]);
+  }
 
-  useEffect(() => {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-    const sync = () => setSpeaking(window.speechSynthesis.speaking);
-    const timer = window.setInterval(sync, 250);
-    return () => {
-      window.clearInterval(timer);
-      window.speechSynthesis.cancel();
-    };
-  }, []);
+  function close() {
+    stopSpeaking();
+    onOpenChange(false);
+    launcherRef.current?.focus();
+  }
 
-  async function sendMessage(value: string) {
-    const content = value.trim();
-    if (!content || loading) return;
-
-    const nextMessages: Message[] = [...messages, { role: "user", content }];
-    setMessages(nextMessages);
-    setInput("");
+  async function ask(history: Message[]) {
     setError("");
     setLoading(true);
-
     try {
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: nextMessages.slice(-16) }),
+        body: JSON.stringify({ messages: history.slice(-16) }),
       });
-      const data = await response.json() as { answer?: string; error?: string };
+      const data = (await response.json()) as { answer?: string; error?: string };
       if (!response.ok || !data.answer) {
         throw new Error(data.error || "Something went wrong. Try again.");
       }
       const answer = data.answer;
-      setMessages((current) => [...current, { role: "assistant", content: answer }]);
-      if (voiceEnabled) speakText(answer);
+      setMessages([...history, { role: "assistant", content: answer }]);
+      if (voiceEnabled) speak(history.length, answer);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Couldn't reach Strangle AI. Try again.");
     } finally {
@@ -127,117 +233,198 @@ export function StrangleAI() {
     }
   }
 
+  function sendMessage(value: string) {
+    const content = value.trim();
+    if (!content || loading) return;
+    const history: Message[] = [...messages, { role: "user", content }];
+    setMessages(history);
+    setInput("");
+    if (inputRef.current) inputRef.current.style.height = "auto";
+    void ask(history);
+  }
+
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    void sendMessage(input);
+    sendMessage(input);
+  }
+
+  function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+      event.preventDefault();
+      sendMessage(input);
+    }
   }
 
   function toggleVoice() {
-    if (voiceEnabled) {
-      window.speechSynthesis?.cancel();
-      setVoiceEnabled(false);
-      setSpeaking(false);
-    } else {
-      setVoiceEnabled(true);
-    }
+    if (voiceEnabled) stopSpeaking();
+    setVoiceEnabled((value) => !value);
+  }
+
+  function newChat() {
+    stopSpeaking();
+    setMessages([]);
+    setError("");
+    inputRef.current?.focus();
   }
 
   return (
     <>
       {open && (
         <section
-          aria-label="Chat with Strangle AI"
-          className="fixed bottom-24 right-4 z-50 flex h-[min(620px,calc(100dvh-8rem))] w-[min(410px,calc(100vw-2rem))] flex-col overflow-hidden rounded-[1.6rem] border border-white/15 bg-[#080808]/95 shadow-[0_0_0_1px_rgba(255,255,255,0.035),0_0_65px_rgba(255,255,255,0.09),0_30px_100px_rgba(0,0,0,0.8)] backdrop-blur-2xl sm:bottom-28 sm:right-7"
+          role="dialog"
+          aria-label={`Chat with ${BOT_NAME} AI`}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") close();
+          }}
+          className="fixed inset-x-3 bottom-20 z-50 flex h-[min(38rem,calc(100dvh-6.5rem))] origin-bottom-right animate-pop flex-col overflow-hidden rounded-2xl border border-border-strong bg-surface shadow-window sm:inset-x-auto sm:bottom-24 sm:right-6 sm:w-[26rem]"
         >
-          <div className="flex items-center justify-between border-b border-white/10 bg-white/[0.035] px-5 py-4">
-            <div className="flex items-center gap-3">
-              <div className="relative">
-                <img src={BOT_AVATAR_URL} alt="" className="size-10 rounded-xl object-cover ring-1 ring-white/20" />
-                <span className="absolute -bottom-1 -right-1 size-3 rounded-full border-2 border-[#080808] bg-white shadow-[0_0_10px_rgba(255,255,255,0.9)]" />
-              </div>
-              <div>
-                <p className="font-semibold text-white">{BOT_NAME} AI</p>
-                <p className="flex items-center gap-1.5 text-xs text-zinc-400"><Sparkles className="size-3" /> Here to help</p>
+          <header className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
+            <div className="flex min-w-0 items-center gap-3">
+              <LogoMark className="size-9" />
+              <div className="min-w-0">
+                <p className="truncate font-display text-[15px] font-semibold text-foreground">{BOT_NAME} AI</p>
+                <p className="truncate text-xs text-subtle">Answers questions about the bot</p>
               </div>
             </div>
-            <div className="flex items-center gap-1">
-              <button type="button" onClick={toggleVoice} aria-label={voiceEnabled ? "Turn off voice replies" : "Turn on voice replies"} aria-pressed={voiceEnabled} title={voiceEnabled ? "Voice replies on" : "Voice replies off"} className={`rounded-full p-2 transition hover:bg-white/10 ${voiceEnabled ? "text-white" : "text-zinc-500 hover:text-white"}`}>
-                {voiceEnabled ? <Volume2 className="size-5" /> : <VolumeX className="size-5" />}
-              </button>
-              <button type="button" onClick={() => { setOpen(false); window.speechSynthesis?.cancel(); }} aria-label="Close chat" className="rounded-full p-2 text-zinc-400 transition hover:bg-white/10 hover:text-white">
-                <X className="size-5" />
-              </button>
+            <div className="flex shrink-0 items-center gap-0.5">
+              {messages.length > 0 && (
+                <Button type="button" variant="ghost" size="icon-sm" onClick={newChat} aria-label="Start a new chat" title="New chat">
+                  <SquarePen />
+                </Button>
+              )}
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                onClick={toggleVoice}
+                aria-pressed={voiceEnabled}
+                aria-label="Read replies aloud"
+                title={voiceEnabled ? "Voice replies on" : "Voice replies off"}
+                className={voiceEnabled ? "bg-accent text-foreground" : ""}
+              >
+                {voiceEnabled ? <Volume2 /> : <VolumeX />}
+              </Button>
+              <Button type="button" variant="ghost" size="icon-sm" onClick={close} aria-label="Close chat">
+                <X />
+              </Button>
             </div>
-          </div>
+          </header>
 
-          <div className="flex-1 space-y-4 overflow-y-auto px-4 py-5">
+          <div role="log" aria-live="polite" aria-busy={loading} className="flex-1 space-y-6 overflow-y-auto overscroll-contain px-4 py-5">
             {messages.length === 0 ? (
-              <div className="pt-4">
-                <div className="mx-auto mb-4 flex size-14 items-center justify-center rounded-2xl border border-white/15 bg-white/[0.06] shadow-[0_0_35px_rgba(255,255,255,0.09)]">
-                  <Bot className="size-7 text-white" />
-                </div>
-                <h3 className="text-center text-xl font-semibold tracking-tight text-white">What's on your mind?</h3>
-                <p className="mx-auto mt-2 max-w-xs text-center text-sm leading-6 text-zinc-400">Ask a question, tell me what you're trying to do, or let me help you figure something out.</p>
-                <div className="mt-7 space-y-2">
-                  {SUGGESTIONS.map((suggestion) => (
-                    <button key={suggestion} type="button" onClick={() => void sendMessage(suggestion)} className="flex w-full items-center justify-between rounded-xl border border-white/10 bg-white/[0.025] px-4 py-3 text-left text-sm text-zinc-300 transition hover:border-white/25 hover:bg-white/[0.07] hover:text-white">
-                      {suggestion}<span className="text-zinc-500">↗</span>
+              <div className="flex h-full flex-col justify-end">
+                <h2 className="text-2xl font-semibold text-foreground">What do you want to know?</h2>
+                <p className="mt-2 max-w-xs text-sm leading-6 text-muted-foreground">
+                  Ask about features, setup or what a command does. It only knows what's on this site.
+                </p>
+                <div className="mt-6 flex flex-col gap-2">
+                  {SUGGESTIONS.map((suggestion, index) => (
+                    <button
+                      key={suggestion}
+                      type="button"
+                      onClick={() => sendMessage(suggestion)}
+                      style={{ animationDelay: `${index * 50}ms` }}
+                      className="group flex min-h-11 animate-message items-center justify-between gap-3 rounded-lg border border-border bg-secondary px-3.5 py-2.5 text-left text-sm font-medium text-muted-foreground transition-colors hover:border-border-strong hover:bg-accent hover:text-foreground active:scale-[0.99]"
+                    >
+                      {suggestion}
+                      <ArrowUp aria-hidden="true" className="size-4 shrink-0 rotate-45 text-subtle transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground" />
                     </button>
                   ))}
                 </div>
               </div>
             ) : (
-              messages.map((message, index) => (
-                <div key={index} className={message.role === "user" ? "flex justify-end" : "flex justify-start gap-2"}>
-                  {message.role === "assistant" && <img src={BOT_AVATAR_URL} alt="" className="mt-1 size-7 shrink-0 rounded-lg object-cover" />}
-                  <div className={message.role === "user" ? "max-w-[85%] rounded-2xl rounded-br-md bg-white px-4 py-3 text-sm leading-6 text-black" : "max-w-[88%] rounded-2xl rounded-bl-md border border-white/10 bg-white/[0.055] px-4 py-3 text-sm leading-6 text-zinc-200"}>
-                    <p className="whitespace-pre-wrap break-words">{message.content}</p>
-                    {message.role === "assistant" && (
-                      <button type="button" onClick={() => { if (speaking) { window.speechSynthesis?.cancel(); setSpeaking(false); } else speakText(message.content); }} aria-label="Read response aloud" title="Read aloud" className="mt-2 inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs text-zinc-500 transition hover:bg-white/10 hover:text-white">
-                        <Volume2 className="size-3.5" /> Read aloud
-                      </button>
-                    )}
+              messages.map((message, index) =>
+                message.role === "user" ? (
+                  <div key={index} className="flex animate-message justify-end">
+                    <p className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-br-md bg-primary px-3.5 py-2.5 text-sm leading-6 text-primary-foreground">
+                      {message.content}
+                    </p>
                   </div>
-                </div>
-              ))
+                ) : (
+                  <div key={index} className="grid animate-message grid-cols-[auto_minmax(0,1fr)] gap-3">
+                    <LogoMark className="mt-0.5 size-7 rounded-md" />
+                    <div className="min-w-0 text-sm leading-6 text-muted-foreground">
+                      <span className="sr-only">{BOT_NAME} AI: </span>
+                      <FormattedAnswer text={message.content} />
+                      <button
+                        type="button"
+                        onClick={() => (speakingIndex === index ? stopSpeaking() : speak(index, message.content))}
+                        aria-pressed={speakingIndex === index}
+                        className="-ml-2 mt-1.5 inline-flex h-8 items-center gap-1.5 rounded-md px-2 text-xs font-medium text-subtle transition-colors hover:bg-accent hover:text-foreground"
+                      >
+                        {speakingIndex === index ? <VolumeX aria-hidden="true" className="size-3.5" /> : <Volume2 aria-hidden="true" className="size-3.5" />}
+                        {speakingIndex === index ? "Stop" : "Read aloud"}
+                      </button>
+                    </div>
+                  </div>
+                ),
+              )
             )}
             {loading && (
-              <div className="flex items-center gap-2 text-sm text-zinc-400">
-                <img src={BOT_AVATAR_URL} alt="" className="size-7 rounded-lg" />
-                <span className="flex items-center gap-2 rounded-2xl border border-white/10 bg-white/[0.05] px-4 py-3"><LoaderCircle className="size-4 animate-spin" /> Thinking…</span>
+              <div className="grid animate-fade grid-cols-[auto_minmax(0,1fr)] items-center gap-3">
+                <LogoMark className="size-7 rounded-md" />
+                <span className="flex h-7 items-center gap-1" role="status">
+                  <span className="sr-only">{BOT_NAME} AI is writing a reply</span>
+                  {[0, 1, 2].map((dot) => (
+                    <span key={dot} aria-hidden="true" style={{ animationDelay: `${dot * 140}ms` }} className="size-1.5 animate-dot rounded-full bg-muted-foreground" />
+                  ))}
+                </span>
               </div>
             )}
-            {error && <p role="alert" className="rounded-xl border border-white/15 bg-white/[0.05] px-3 py-2 text-xs leading-5 text-zinc-300">{error}</p>}
+            {error && (
+              <div role="alert" className="flex animate-message items-start justify-between gap-3 rounded-lg border border-warning/25 bg-warning/5 px-3.5 py-3 text-sm leading-6 text-foreground">
+                <span>{error}</span>
+                {messages.at(-1)?.role === "user" && (
+                  <Button type="button" variant="secondary" size="xs" onClick={() => void ask(messages)} disabled={loading}>
+                    <RotateCcw />
+                    Retry
+                  </Button>
+                )}
+              </div>
+            )}
             <div ref={bottomRef} />
           </div>
 
-          <form onSubmit={handleSubmit} className="border-t border-white/10 bg-black/60 p-3">
-            <div className="flex items-center gap-2 rounded-2xl border border-white/15 bg-white/[0.045] p-1.5 pl-4 shadow-[inset_0_1px_10px_rgba(255,255,255,0.025)] transition focus-within:border-white/35 focus-within:shadow-[0_0_25px_rgba(255,255,255,0.07)]">
-              <input
+          <form onSubmit={handleSubmit} className="border-t border-border p-3">
+            <div className="field flex items-end gap-2 rounded-xl p-1.5 pl-3.5 focus-within:border-foreground/40 focus-within:shadow-[0_0_0_3px_oklch(1_0_0/8%)]">
+              <textarea
                 ref={inputRef}
                 value={input}
-                onChange={(event) => setInput(event.target.value)}
+                rows={1}
                 maxLength={2000}
-                placeholder="Message Strangle AI…"
+                onChange={(event) => {
+                  setInput(event.target.value);
+                  event.target.style.height = "auto";
+                  event.target.style.height = `${Math.min(event.target.scrollHeight, 120)}px`;
+                }}
+                onKeyDown={handleKeyDown}
+                placeholder={`Message ${BOT_NAME} AI`}
                 aria-label="Your question"
-                className="min-w-0 flex-1 bg-transparent py-2 text-sm text-white outline-none placeholder:text-zinc-600"
+                className="max-h-[120px] min-h-9 min-w-0 flex-1 resize-none bg-transparent py-1.5 text-sm leading-6 text-foreground outline-hidden placeholder:text-subtle"
               />
-              <button type="submit" disabled={!input.trim() || loading} aria-label="Send message" className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white text-black shadow-[0_0_20px_rgba(255,255,255,0.18)] transition hover:bg-zinc-200 disabled:cursor-not-allowed disabled:opacity-35">
-                <Send className="size-4" />
-              </button>
+              <Button type="submit" size="icon-sm" disabled={!input.trim() || loading} aria-label="Send message">
+                <ArrowUp />
+              </Button>
             </div>
-            <p className="mt-2 text-center text-[10px] tracking-wide text-zinc-600">{voiceEnabled ? "Voice replies are on · " : ""}Strangle AI can make mistakes. Check important setup details.</p>
+            <p className="mt-2 text-center text-[11px] leading-4 text-subtle">
+              {voiceEnabled ? "Voice replies are on · " : ""}
+              {BOT_NAME} AI can make mistakes. Check important setup details.
+            </p>
           </form>
         </section>
       )}
 
       <button
+        ref={launcherRef}
         type="button"
-        onClick={() => setOpen((value) => !value)}
-        aria-label={open ? "Close Strangle AI chat" : "Open Strangle AI chat"}
-        className="fixed bottom-5 right-5 z-50 flex size-14 items-center justify-center rounded-full border border-white/25 bg-white text-black shadow-[0_0_0_1px_rgba(255,255,255,0.1),0_0_35px_rgba(255,255,255,0.28),0_12px_35px_rgba(0,0,0,0.65)] transition duration-300 hover:scale-105 hover:shadow-[0_0_50px_rgba(255,255,255,0.4)] sm:bottom-7 sm:right-7"
+        onClick={() => (open ? close() : onOpenChange(true))}
+        aria-expanded={open}
+        aria-label={open ? `Close ${BOT_NAME} AI chat` : `Open ${BOT_NAME} AI chat`}
+        className="group fixed bottom-5 right-5 z-50 flex size-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-button transition-transform hover:-translate-y-0.5 active:scale-95 active:duration-75 sm:bottom-6 sm:right-6 sm:size-14"
       >
-        {open ? <X className="size-6" /> : <MessageCircle className="size-6" />}
+        <span key={open ? "close" : "open"} className="animate-fade">
+          {open ? <X aria-hidden="true" className="size-5 sm:size-6" /> : <MessageCircle aria-hidden="true" className="size-5 sm:size-6" />}
+        </span>
       </button>
     </>
   );

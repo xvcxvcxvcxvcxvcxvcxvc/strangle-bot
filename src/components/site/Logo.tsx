@@ -1,13 +1,26 @@
-import { BOT_AVATAR_URL } from "@/lib/site";
+import { BOT_NAME, botAvatarUrl } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
-export function LogoMark({ className }: { className?: string }) {
+/** The bot's picture. Decorative by default: pass alt when it stands alone. */
+export function LogoMark({ className, alt = "" }: { className?: string; alt?: string }) {
   return (
     <img
-      src={BOT_AVATAR_URL}
-      alt="Strangle bot"
-      className={cn("size-8 rounded-xl object-cover ring-1 ring-white/15 shadow-lg shadow-brand/20", className)}
+      src={botAvatarUrl(128)}
+      alt={alt}
+      width={32}
+      height={32}
+      decoding="async"
+      className={cn("size-8 shrink-0 rounded-lg bg-elevated object-cover ring-1 ring-border-strong", className)}
     />
+  );
+}
+
+export function Wordmark({ className }: { className?: string }) {
+  return (
+    <span className={cn("flex items-center gap-2.5 font-display text-lg font-semibold tracking-tight text-foreground", className)}>
+      <LogoMark />
+      {BOT_NAME.toLowerCase()}
+    </span>
   );
 }
 

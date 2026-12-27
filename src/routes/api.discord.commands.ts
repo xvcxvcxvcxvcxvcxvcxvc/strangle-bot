@@ -26,8 +26,8 @@ export const Route = createFileRoute("/api/discord/commands")({
           return Response.json({ error: "Choose a valid Discord server." }, { status: 400, headers: noStore });
         }
 
-        const botToken = process.env.DISCORD_BOT_TOKEN;
-        const clientId = process.env.DISCORD_CLIENT_ID;
+        const botToken = process.env["DISCORD_BOT_TOKEN"];
+        const clientId = process.env["DISCORD_CLIENT_ID"];
         if (!botToken || !clientId) {
           return Response.json({ error: "Command browsing is not configured yet. Add DISCORD_BOT_TOKEN and DISCORD_CLIENT_ID to the site secrets." }, { status: 503, headers: noStore });
         }

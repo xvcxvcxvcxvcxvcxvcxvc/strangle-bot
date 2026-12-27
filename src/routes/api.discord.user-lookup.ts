@@ -58,7 +58,7 @@ export const Route = createFileRoute("/api/discord/user-lookup")({
           return Response.json({ error: "Request is too large." }, { status: 413, headers });
         }
 
-        const botToken = process.env.DISCORD_BOT_TOKEN;
+        const botToken = process.env["DISCORD_BOT_TOKEN"];
         if (!botToken) return Response.json({ error: "User Lookup is not configured yet. Add DISCORD_BOT_TOKEN to the website's server secrets." }, { status: 503, headers });
 
         let body: { userId?: unknown };

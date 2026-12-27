@@ -67,7 +67,7 @@ export const Route = createFileRoute("/api/discord/callback")({
             accessToken: tokens.access_token,
             refreshToken: tokens.refresh_token,
             expiresAt: Date.now() + tokens.expires_in * 1000 - 60_000,
-            user: { id: user.id, username: user.username, global_name: user.global_name, avatar: user.avatar },
+            user: { id: user.id, username: user.username, global_name: user.global_name ?? null, avatar: user.avatar ?? null },
           };
           const encrypted = await sealSession(session);
 

@@ -13,7 +13,7 @@ import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { StrangleAI } from "@/components/site/StrangleAI";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useReveal } from "@/hooks/use-reveal";
 import { BOT_AVATAR_URL, BOT_NAME, SUPPORT_URL } from "@/lib/site";

@@ -423,3 +423,93 @@
     display: none;
   }
 }
+
+
+/* ---------- Motion polish (preserve the existing Strangle layout) ---------- */
+:root {
+  --dur-fast: 140ms;
+  --dur-base: 210ms;
+  --dur-slow: 380ms;
+  --dur-enter: 680ms;
+  --stagger: 76ms;
+  --distance: 12px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* A quiet ambient light in the existing hero backdrop — no layout or content changes. */
+  .hero-backdrop::after {
+    content: "";
+    position: absolute;
+    inset: -18% 12% 8%;
+    pointer-events: none;
+    opacity: 0.42;
+    background: radial-gradient(ellipse at 50% 24%, oklch(1 0 0 / 7%), transparent 62%);
+    transform: translate3d(0, 0, 0) scale(1);
+    transform-origin: center;
+    animation: hero-light-drift 14s ease-in-out infinite alternate;
+  }
+
+  .panel-interactive {
+    transition:
+      border-color 240ms var(--ease-out),
+      background-color 240ms var(--ease-out),
+      box-shadow 260ms var(--ease-out),
+      transform 260ms var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .panel-interactive:hover {
+      box-shadow: 0 12px 32px -24px oklch(0 0 0 / 85%), var(--shadow-panel);
+      transform: translate3d(0, -3px, 0);
+    }
+
+    a:not([class*="no-motion"]):hover svg,
+    button:not(:disabled):hover svg {
+      transition: transform 220ms var(--ease-out);
+    }
+
+    a:hover svg[class*="arrow"],
+    button:hover svg[class*="arrow"] {
+      transform: translate3d(2px, 0, 0);
+    }
+  }
+
+  /* Consistent, quick press feedback for native controls and interactive cards. */
+  button:not(:disabled),
+  [role="button"],
+  [role="tab"] {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button:not(:disabled):active,
+  [role="button"]:active,
+  [role="tab"]:active {
+    transition-duration: 90ms;
+  }
+
+  /* Keep scroll reveals soft and natural instead of making the page feel staged. */
+  [data-reveal] {
+    transition:
+      opacity var(--dur-enter) var(--ease-out),
+      transform var(--dur-enter) var(--ease-out);
+    transition-delay: calc(var(--i, 0) * var(--stagger));
+  }
+}
+
+@keyframes hero-light-drift {
+  from {
+    opacity: 0.28;
+    transform: translate3d(-1.2%, -1%, 0) scale(0.98);
+  }
+  to {
+    opacity: 0.5;
+    transform: translate3d(1.2%, 1%, 0) scale(1.04);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-backdrop::after {
+    animation: none;
+    opacity: 0;
+  }
+}

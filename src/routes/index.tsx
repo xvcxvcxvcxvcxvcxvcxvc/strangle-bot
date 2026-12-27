@@ -96,11 +96,11 @@ function HeroPreview() {
           </div>
         </div>
       </div>
-      <div className="hero-float-card hidden sm:flex absolute -bottom-5 -left-3 flex items-center gap-3 rounded-xl border border-white/10 bg-[#1a1b21] px-3.5 py-3 shadow-xl sm:-left-8">
+      <div className="hero-float-card absolute -bottom-5 -left-3 hidden sm:flex items-center gap-3 rounded-xl border border-white/10 bg-[#1a1b21] px-3.5 py-3 shadow-xl sm:-left-8">
         <span className="flex size-8 items-center justify-center rounded-lg bg-emerald-400/10 text-emerald-300"><Check className="size-4" /></span>
         <div><p className="text-[11px] font-semibold text-white">Server protected</p><p className="text-[10px] text-white/40">Everything is running smoothly</p></div>
       </div>
-      <div className="hero-float-card hidden sm:flex absolute -right-2 -top-5 flex items-center gap-2 rounded-xl border border-white/10 bg-[#1a1b21] px-3 py-2.5 shadow-xl sm:-right-5">
+      <div className="hero-float-card absolute -right-2 -top-5 hidden sm:flex items-center gap-2 rounded-xl border border-white/10 bg-[#1a1b21] px-3 py-2.5 shadow-xl sm:-right-5">
         <span className="flex size-7 items-center justify-center rounded-lg bg-violet-400/10 text-violet-300"><Zap className="size-3.5" /></span>
         <span className="text-[10px] font-semibold text-white">One bot. All connected.</span>
       </div>
@@ -122,7 +122,7 @@ function Index() {
           <div className={`${section} relative grid min-h-0 items-center gap-10 pb-16 pt-28 sm:min-h-[760px] sm:gap-16 sm:pb-24 sm:pt-36 lg:grid-cols-[0.9fr_1.1fr] lg:gap-10 lg:pb-28`}>
             <div className="relative z-10 mx-auto max-w-xl text-center lg:mx-0 lg:text-left">
               <p className="stagger inline-flex animate-enter items-center gap-2 rounded-full border border-white/10 bg-white/[0.045] py-1.5 pl-2 pr-3.5 text-xs font-medium text-white/65 shadow-panel"><span className="flex size-6 items-center justify-center rounded-full bg-white/10"><LogoMark className="size-6 rounded-full ring-0" /></span> The all-in-one Discord bot <span className="ml-1 size-1.5 rounded-full bg-emerald-400" /></p>
-              <h1 style={i(1)} className="stagger animate-enter mt-7 text-[2.6rem] font-semibold leading-[0.98] sm:text-6xl tracking-[-0.055em] text-foreground sm:text-6xl lg:text-[4.5rem] xl:text-[5rem]">Your server.<br /><span className="hero-gradient-text">Under control.</span></h1>
+              <h1 style={i(1)} className="stagger animate-enter mt-7 text-[2.6rem] font-semibold leading-[0.98] tracking-[-0.055em] text-foreground sm:text-6xl lg:text-[4.5rem] xl:text-[5rem]">Your server.<br /><span className="hero-gradient-text">Under control.</span></h1>
               <p style={i(2)} className="stagger animate-enter mx-auto mt-6 max-w-lg text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8 lg:mx-0">The tools your community needs, without the mess. Protect your server, keep things organised and give your members more reasons to stay.</p>
               <div style={i(3)} className="stagger animate-enter mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row lg:justify-start">
                 <InviteButton size="xl" className="w-full shadow-lg shadow-white/10 sm:w-auto" />

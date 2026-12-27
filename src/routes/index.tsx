@@ -89,21 +89,21 @@ function Index() {
       <SiteHeader />
 
       <main id="main">
-        <section className="relative overflow-hidden border-b border-border">
+        <section className="site-hero relative overflow-hidden border-b border-border">
           <div aria-hidden="true" className="hero-backdrop" />
-          <div className={`${section} relative pb-20 pt-32 text-center sm:pb-28 sm:pt-44`}>
-            <p className="stagger mx-auto inline-flex animate-enter items-center gap-2.5 rounded-full border border-border bg-surface py-1.5 pl-1.5 pr-4 text-sm font-medium text-muted-foreground shadow-panel">
+          <div className={`${section} site-hero-inner relative pb-20 pt-32 text-center sm:pb-28 sm:pt-44`}>
+            <p className="site-hero-badge stagger mx-auto inline-flex animate-enter items-center gap-2.5 rounded-full border border-border bg-surface py-1.5 pl-1.5 pr-4 text-sm font-medium text-muted-foreground shadow-panel">
               <LogoMark className="size-6 rounded-full" />
               {BOT_NAME} · Discord bot
             </p>
-            <h1 style={i(1)} className="stagger mx-auto mt-7 max-w-4xl animate-enter text-5xl font-semibold leading-[0.98] tracking-[-0.045em] text-foreground sm:text-7xl lg:text-[5.5rem]">
+            <h1 style={i(1)} className="site-hero-title stagger mx-auto mt-7 max-w-4xl animate-enter text-5xl font-semibold leading-[0.98] tracking-[-0.045em] text-foreground sm:text-7xl lg:text-[5.5rem]">
               One bot. <span className="text-muted-foreground">Your server, handled.</span>
             </h1>
-            <p style={i(2)} className="stagger mx-auto mt-6 max-w-xl animate-enter text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
+            <p style={i(2)} className="site-hero-description stagger mx-auto mt-6 max-w-xl animate-enter text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
               Moderation, protection, music, tickets and community tools — all working together. Give your staff the
               controls they need and your members more reasons to stay.
             </p>
-            <div style={i(3)} className="stagger mt-9 flex animate-enter flex-col items-center justify-center gap-3 sm:flex-row">
+            <div style={i(3)} className="site-hero-actions stagger mt-9 flex animate-enter flex-col items-center justify-center gap-3 sm:flex-row">
               <InviteButton size="xl" className="w-full sm:w-auto" />
               <Button asChild variant="outline" size="xl" className="group w-full sm:w-auto">
                 <Link to="/" hash="features">
@@ -112,7 +112,7 @@ function Index() {
                 </Link>
               </Button>
             </div>
-            <p style={i(4)} className="stagger mt-5 animate-enter text-sm text-subtle">
+            <p style={i(4)} className="site-hero-note stagger mt-5 animate-enter text-sm text-subtle">
               Free to add · Needs the Manage Server permission
             </p>
           </div>
@@ -126,7 +126,7 @@ function Index() {
             </h2>
             <p className="mt-4 text-base leading-7 text-muted-foreground">Pick a feature to see how it looks in your server.</p>
           </div>
-          <div data-reveal className="mt-10 sm:mt-12">
+          <div data-reveal className="site-showcase-shell mt-10 sm:mt-12">
             <CommandShowcase />
           </div>
         </section>
@@ -140,8 +140,8 @@ function Index() {
             <ul className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {EXTRAS.map(({ icon: Icon, title, text }, index) => (
                 <li key={title} data-reveal style={i(index % 4)}>
-                  <div className="panel panel-interactive h-full p-5">
-                    <span className="flex size-9 items-center justify-center rounded-lg border border-border bg-secondary text-foreground">
+                  <div className="feature-card panel panel-interactive h-full p-5">
+                    <span className="feature-card-icon flex size-9 items-center justify-center rounded-lg border border-border bg-secondary text-foreground">
                       <Icon aria-hidden="true" className="size-[18px]" />
                     </span>
                     <h3 className="mt-5 text-base font-semibold tracking-normal text-foreground">{title}</h3>
@@ -160,7 +160,7 @@ function Index() {
           </div>
           <ol className="mt-12 grid gap-3 md:grid-cols-3">
             {STEPS.map((step, index) => (
-              <li key={step.title} data-reveal style={i(index)} className="panel p-6">
+              <li key={step.title} data-reveal style={i(index)} className="setup-step panel p-6">
                 <span className="font-mono text-sm text-subtle">0{index + 1}</span>
                 <h3 className="mt-6 text-xl font-semibold text-foreground">{step.title}</h3>
                 <p className="mt-2 text-sm leading-6 text-muted-foreground">{step.text}</p>
@@ -214,7 +214,7 @@ function Index() {
         </section>
 
         <section className={`${section} pb-20 sm:pb-28`}>
-          <div data-reveal className="panel relative overflow-hidden px-6 py-16 text-center sm:py-24">
+          <div data-reveal className="site-final-cta panel relative overflow-hidden px-6 py-16 text-center sm:py-24">
             <div aria-hidden="true" className="hero-backdrop" />
             <div className="relative">
               <h2 className="mx-auto max-w-2xl text-4xl font-semibold leading-[1.02] text-foreground sm:text-6xl">Get a grip on your server.</h2>

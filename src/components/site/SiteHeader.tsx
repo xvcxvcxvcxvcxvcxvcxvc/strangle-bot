@@ -16,8 +16,7 @@ export const SECTIONS = [
   { hash: "faq", label: "FAQ" },
 ] as const;
 
-const navLink =
-  "rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground";
+const navLink =\n  "site-nav-link rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground";
 
 export function SiteHeader() {
   const [scrolled, setScrolled] = useState(false);

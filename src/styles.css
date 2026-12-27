@@ -823,7 +823,14 @@
   to { transform: translate3d(0, -7px, 0); }
 }
 @media (max-width: 1023px) {
-  .hero-preview { transform: none; }
+  .hero-preview {
+    transform: none;
+    animation-name: preview-arrive-flat;
+  }
+}
+@keyframes preview-arrive-flat {
+  from { opacity: 0; transform: translate3d(0, 24px, 0) scale(.97); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
 @media (prefers-reduced-motion: reduce) {
   .hero-preview, .hero-float-card { animation: none !important; transform: none; }

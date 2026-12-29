@@ -16,6 +16,7 @@ import { Route as ApiChatRouteImport } from './routes/api.chat'
 import { Route as ApiBitcoinMonitorRouteImport } from './routes/api.bitcoin.monitor'
 import { Route as ApiDiscordCallbackRouteImport } from './routes/api.discord.callback'
 import { Route as ApiDiscordCommandsRouteImport } from './routes/api.discord.commands'
+import { Route as ApiDiscordExecuteRouteImport } from './routes/api.discord.execute'
 import { Route as ApiDiscordLoginRouteImport } from './routes/api.discord.login'
 import { Route as ApiDiscordLogoutRouteImport } from './routes/api.discord.logout'
 import { Route as ApiDiscordMeRouteImport } from './routes/api.discord.me'
@@ -56,6 +57,11 @@ const ApiDiscordCommandsRoute = ApiDiscordCommandsRouteImport.update({
   path: '/api/discord/commands',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiDiscordExecuteRoute = ApiDiscordExecuteRouteImport.update({
+  id: '/api/discord/execute',
+  path: '/api/discord/execute',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiDiscordLoginRoute = ApiDiscordLoginRouteImport.update({
   id: '/api/discord/login',
   path: '/api/discord/login',
@@ -85,6 +91,7 @@ export interface FileRoutesByFullPath {
   '/api/bitcoin/monitor': typeof ApiBitcoinMonitorRoute
   '/api/discord/callback': typeof ApiDiscordCallbackRoute
   '/api/discord/commands': typeof ApiDiscordCommandsRoute
+  '/api/discord/execute': typeof ApiDiscordExecuteRoute
   '/api/discord/login': typeof ApiDiscordLoginRoute
   '/api/discord/logout': typeof ApiDiscordLogoutRoute
   '/api/discord/me': typeof ApiDiscordMeRoute
@@ -98,6 +105,7 @@ export interface FileRoutesByTo {
   '/api/bitcoin/monitor': typeof ApiBitcoinMonitorRoute
   '/api/discord/callback': typeof ApiDiscordCallbackRoute
   '/api/discord/commands': typeof ApiDiscordCommandsRoute
+  '/api/discord/execute': typeof ApiDiscordExecuteRoute
   '/api/discord/login': typeof ApiDiscordLoginRoute
   '/api/discord/logout': typeof ApiDiscordLogoutRoute
   '/api/discord/me': typeof ApiDiscordMeRoute
@@ -112,6 +120,7 @@ export interface FileRoutesById {
   '/api/bitcoin/monitor': typeof ApiBitcoinMonitorRoute
   '/api/discord/callback': typeof ApiDiscordCallbackRoute
   '/api/discord/commands': typeof ApiDiscordCommandsRoute
+  '/api/discord/execute': typeof ApiDiscordExecuteRoute
   '/api/discord/login': typeof ApiDiscordLoginRoute
   '/api/discord/logout': typeof ApiDiscordLogoutRoute
   '/api/discord/me': typeof ApiDiscordMeRoute
@@ -127,6 +136,7 @@ export interface FileRouteTypes {
     | '/api/bitcoin/monitor'
     | '/api/discord/callback'
     | '/api/discord/commands'
+    | '/api/discord/execute'
     | '/api/discord/login'
     | '/api/discord/logout'
     | '/api/discord/me'
@@ -140,6 +150,7 @@ export interface FileRouteTypes {
     | '/api/bitcoin/monitor'
     | '/api/discord/callback'
     | '/api/discord/commands'
+    | '/api/discord/execute'
     | '/api/discord/login'
     | '/api/discord/logout'
     | '/api/discord/me'
@@ -153,6 +164,7 @@ export interface FileRouteTypes {
     | '/api/bitcoin/monitor'
     | '/api/discord/callback'
     | '/api/discord/commands'
+    | '/api/discord/execute'
     | '/api/discord/login'
     | '/api/discord/logout'
     | '/api/discord/me'
@@ -167,6 +179,7 @@ export interface RootRouteChildren {
   ApiBitcoinMonitorRoute: typeof ApiBitcoinMonitorRoute
   ApiDiscordCallbackRoute: typeof ApiDiscordCallbackRoute
   ApiDiscordCommandsRoute: typeof ApiDiscordCommandsRoute
+  ApiDiscordExecuteRoute: typeof ApiDiscordExecuteRoute
   ApiDiscordLoginRoute: typeof ApiDiscordLoginRoute
   ApiDiscordLogoutRoute: typeof ApiDiscordLogoutRoute
   ApiDiscordMeRoute: typeof ApiDiscordMeRoute
@@ -224,6 +237,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiDiscordCommandsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/discord/execute': {
+      id: '/api/discord/execute'
+      path: '/api/discord/execute'
+      fullPath: '/api/discord/execute'
+      preLoaderRoute: typeof ApiDiscordExecuteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/discord/login': {
       id: '/api/discord/login'
       path: '/api/discord/login'
@@ -263,6 +283,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiBitcoinMonitorRoute: ApiBitcoinMonitorRoute,
   ApiDiscordCallbackRoute: ApiDiscordCallbackRoute,
   ApiDiscordCommandsRoute: ApiDiscordCommandsRoute,
+  ApiDiscordExecuteRoute: ApiDiscordExecuteRoute,
   ApiDiscordLoginRoute: ApiDiscordLoginRoute,
   ApiDiscordLogoutRoute: ApiDiscordLogoutRoute,
   ApiDiscordMeRoute: ApiDiscordMeRoute,
